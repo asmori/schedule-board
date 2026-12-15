@@ -188,6 +188,45 @@
   .cal-chip{font-size:11.5px;line-height:1.35;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     background:rgba(var(--accent-rgb),0.14);border-left:2px solid var(--cyan);}
   .cal-chip.allday{background:rgba(138,125,255,0.22);border-left-color:var(--violet);}
+  .cal-chip{flex-shrink:0;}
+  /* 予定名の先頭の [..] を、タグのように見せる（PC版と同じ）。「🏷」で非表示にできる */
+  .ev-tag{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:0 6px 1px;margin-right:6px;font-size:0.82em;font-weight:700;line-height:1.25;white-space:nowrap;background:rgba(127,127,127,0.12);vertical-align:baseline;}
+  .cal-chip .ev-tag,.wk-ev .ev-tag{padding:0 4px;margin-right:3px;font-size:10.5px;line-height:1.2;border-radius:6px;}
+  #calGrid.hide-tags .ev-tag,#weekGrid.hide-tags .ev-tag,#weekBigGrid.hide-tags .ev-tag{display:none;}
+  #calTagToggleBtn.off{opacity:0.55;}
+  /* 時刻のある予定: 1行目に「時刻・タグ」、2行目に「内容」。時刻のない予定は「タグ 内容」の1行。タグを隠したときは1行 */
+  .cal-chip .ch,.cal-chip .cb{display:inline;}
+  #calGrid.hide-tags .cal-chip .et{display:none;}
+  .cal-chip .ct{opacity:0.95;font-variant-numeric:tabular-nums;}
+  #calGrid:not(.hide-tags) .cal-chip.two .ch,#calGrid:not(.hide-tags) .cal-chip.two .cb{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #calGrid:not(.hide-tags) .cal-chip.two{line-height:1.3;}
+  .day-event .ev-tag,.dm-row .ev-tag{font-size:0.8em;}
+  .day-event.kind-private,.dm-row.kind-private{border-left-color:#ff8ad0;background:rgba(255,138,208,0.22);color:#ffd2ee;}
+  .day-event.kind-private .day-time,.dm-row.kind-private .t{color:inherit;}
+  html[data-theme="accessibility"] .day-event.kind-private .day-time,html[data-theme="minimal"] .day-event.kind-private .day-time,
+  html[data-theme="accessibility"] .dm-row.kind-private,html[data-theme="minimal"] .dm-row.kind-private,
+  html[data-theme="accessibility"] .dm-row.kind-private .t,html[data-theme="minimal"] .dm-row.kind-private .t{color:#a8267a;}
+  html[data-theme="accessibility"] .day-event.kind-private,html[data-theme="minimal"] .day-event.kind-private{background:rgba(168,38,122,0.1);}
+  .kind-sel{height:36px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:14px;padding:0 6px;flex-shrink:0;}
+  .dm-kind{font-size:11px;padding:0 6px;border-radius:8px;border:1px solid currentColor;white-space:nowrap;flex-shrink:0;}
+  .dm-kind.kind-work{color:#3DFFC0;} .dm-kind.kind-private{color:#ff8ad0;}
+  html[data-theme="accessibility"] .dm-kind.kind-work,html[data-theme="minimal"] .dm-kind.kind-work{color:#0a6b3a;}
+  html[data-theme="accessibility"] .dm-kind.kind-private,html[data-theme="minimal"] .dm-kind.kind-private{color:#a8267a;}
+  /* 作業予定（schedule_work.mw）: ミント色で、予定と見分ける。白いテーマでは濃い緑 */
+  .day-event.kind-work,.dm-row.kind-work{border-left-color:#3DFFC0;background:rgba(61,255,192,0.1);}
+  html[data-theme="accessibility"] .day-event.kind-work,html[data-theme="minimal"] .day-event.kind-work,
+  html[data-theme="accessibility"] .dm-row.kind-work,html[data-theme="minimal"] .dm-row.kind-work{color:#0a6b3a;background:rgba(10,107,58,0.1);border-left-color:#0a6b3a;}
+  html[data-theme="accessibility"] .day-event.kind-work .day-time,html[data-theme="minimal"] .day-event.kind-work .day-time,
+  html[data-theme="accessibility"] .dm-row.kind-work .t,html[data-theme="minimal"] .dm-row.kind-work .t{color:#0a6b3a;}
+  /* 予約・私用の予定（PC版の種別）: 白いテーマでも読める濃い色 */
+  .cal-chip.kind-reservation{border-left-color:#ffa94d;background:rgba(255,169,77,0.22);color:#ffdcb8;}
+  .cal-chip.kind-private{border-left-color:#ff8ad0;background:rgba(255,138,208,0.22);color:#ffd2ee;}
+  html[data-theme="accessibility"] .cal-chip.kind-reservation,html[data-theme="minimal"] .cal-chip.kind-reservation,
+  html[data-theme="accessibility"] .day-event.kind-reservation,html[data-theme="minimal"] .day-event.kind-reservation{color:#8a4b00;}
+  html[data-theme="accessibility"] .cal-chip.kind-private,html[data-theme="minimal"] .cal-chip.kind-private,
+  html[data-theme="accessibility"] .day-event.kind-private,html[data-theme="minimal"] .day-event.kind-private{color:#a8267a;}
+  html[data-theme="accessibility"] .tl-allday .day-event.allday,html[data-theme="minimal"] .tl-allday .day-event.allday{color:#8a4b00;}
+  html[data-theme="accessibility"] .tl-allday .day-event.allday.sched-red,html[data-theme="minimal"] .tl-allday .day-event.allday.sched-red{color:#a3122a;}
   .cal-chip.cont{opacity:0.7;}
   .cal-more{font-size:11px;color:var(--text-dim);padding-left:3px;}
   .sched-red{border-left-color:#ff4d6d !important;background:rgba(255,77,109,0.2) !important;}
@@ -299,6 +338,17 @@
   #compactBtn.on{background:rgba(var(--accent-rgb),0.28);color:var(--cyan-soft);}
   .stat{font-size:14px;padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--panel);}
   .stat.warn{color:#ffc2cd;border-color:rgba(255,77,109,0.5);}
+  /* 「残」「累計残」: 押すとその条件のタスクだけを表示（もう一度押すと解除） */
+  button.stat{font:inherit;font-size:14px;color:var(--text);cursor:pointer;}
+  button.stat.warn{color:#ffc2cd;}
+  button.stat.active{background:rgba(var(--accent-rgb),0.28);box-shadow:0 0 0 1px currentColor;font-weight:700;}
+  .stat-wrap{position:relative;display:inline-flex;}
+  .stat-menu{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:96px;flex-direction:column;gap:2px;padding:4px;background:var(--panel-solid);border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.45);}
+  .stat-menu.open{display:flex;}
+  .stat-menu-item{background:transparent;border:none;color:var(--text);font:inherit;font-size:15px;text-align:left;padding:9px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;}
+  .stat-menu-item.active{color:var(--violet);font-weight:700;}
+  .kcol-right{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+  .kcol-sort{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:rgba(var(--accent-rgb),0.08);color:var(--text-dim);font-size:14px;line-height:1;cursor:pointer;padding:0;}
   .kanban{flex:1 1 0;min-width:0;min-height:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px;}
   /* 4.5列ぶんが見える幅（半分見える列で、横スクロールできることが分かる） */
   .kcol{flex:0 0 calc((100% - 32px) / 4.5);min-width:130px;scroll-snap-align:start;}
@@ -328,6 +378,17 @@
   .kprog{margin-top:5px;height:4px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
   .kprog-bar{height:100%;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));}
   .kprog-label{font-size:10.5px;color:var(--text-dim);margin-top:2px;}
+  /* カードの下の段（進捗バーの下）: 右端に、担当者のタグと「計画済」 */
+  .kcard-foot{display:flex;align-items:center;gap:4px;margin-top:3px;}
+  .kcard-foot .kprog-label{margin-top:0;flex:1;min-width:0;}
+  .kcard-foot .foot-badges{margin-left:auto;display:flex;gap:4px;align-items:center;flex-shrink:0;}
+  .kbadge.planned{color:#3DFFC0;border-color:rgba(61,255,192,0.55);background:rgba(61,255,192,0.10);}
+  /* 担当者: 書記=紫、AI自動=赤、それ以外の文言=灰色（通常のタグと同じ） */
+  .kbadge.assignee.as-scribe{color:#c4b5ff;border-color:rgba(167,139,250,0.7);background:rgba(167,139,250,0.18);}
+  .kbadge.assignee.as-ai{color:#ff8a97;border-color:rgba(255,77,109,0.7);background:rgba(255,77,109,0.16);}
+  html[data-theme="accessibility"] .kbadge.assignee.as-scribe,html[data-theme="minimal"] .kbadge.assignee.as-scribe{color:#4f35b8;background:rgba(167,139,250,0.2);}
+  html[data-theme="accessibility"] .kbadge.assignee.as-ai,html[data-theme="minimal"] .kbadge.assignee.as-ai{color:#a3122a;background:rgba(200,16,46,0.1);}
+  html[data-theme="accessibility"] .kbadge.planned,html[data-theme="minimal"] .kbadge.planned{color:#0a6b3a;font-weight:700;border-color:rgba(10,107,58,0.55);background:rgba(10,107,58,0.1);}
 
   /* ---------- ROADMAP（下のタブ「ロードマップ」）: PC版と同じカレンダ形式（左に項目名、右に横棒） ---------- */
   #viewRoad{flex-direction:column;}
@@ -380,6 +441,19 @@
   html[data-theme="minimal"] .rm-bar,html[data-theme="minimal"] .rm-bar-label-milestone{color:var(--text);text-shadow:none;}
   html[data-theme="accessibility"],html[data-theme="minimal"]{--rm-bar-mix:42%; --rm-bar-mixwith:#e4e8eb;}
   .rm-day-band{position:absolute;top:0;bottom:0;pointer-events:none;}
+  .rm-tabs{display:none;flex-shrink:0;gap:4px;padding:4px 8px;border-bottom:1px solid var(--border);overflow-x:auto;}
+  .rm-tabs.multi{display:flex;}
+  .rm-tab{height:30px;padding:0 12px;border-radius:8px 8px 0 0;border:1px solid var(--border);background:rgba(var(--accent-rgb),0.06);font-size:12.5px;cursor:pointer;white-space:nowrap;color:var(--text-dim);}
+  .rm-tab.on{background:rgba(var(--accent-rgb),0.28);color:var(--cyan-soft);font-weight:700;}
+  .rm-tab.dirty::after{content:" ●";color:var(--amber);}
+  /* 期限（棒の終了日）を過ぎても、紐づくタスクが未完了のとき: 棒の終了日の翌日から今日まで赤い帯 */
+  .rm-overdue-band{position:absolute;top:4px;height:24px;border-radius:5px;box-sizing:border-box;background:rgba(255,77,109,0.82);box-shadow:0 0 6px rgba(255,77,109,0.45);z-index:0;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;font-size:12.5px;font-weight:700;color:#FFE04D;text-shadow:0 1px 2px rgba(0,0,0,0.7);animation:rmOverBand 1.1s ease-in-out infinite;}
+  .rm-overdue-text{letter-spacing:0.12em;animation:rmOverText 1.1s ease-in-out infinite;}
+  @keyframes rmOverBand{0%,100%{box-shadow:0 0 3px rgba(255,77,109,0.45);filter:brightness(0.88);}50%{box-shadow:0 0 16px 3px rgba(255,77,109,1);filter:brightness(1.4);}}
+  @keyframes rmOverText{0%,100%{text-shadow:0 1px 2px rgba(0,0,0,0.7);}50%{text-shadow:0 0 6px #FFE04D,0 0 12px #FFB400;}}
+  @media (prefers-reduced-motion: reduce){ .rm-overdue-band,.rm-overdue-text{animation:none;} }
+  html[data-theme="accessibility"] .rm-overdue-band,html[data-theme="minimal"] .rm-overdue-band{background:rgba(214,40,70,0.88);color:#fff;text-shadow:none;}
+  html[data-theme="accessibility"] .rm-overdue-text,html[data-theme="minimal"] .rm-overdue-text{animation:none;}
   .rm-month-strip{position:absolute;top:0;bottom:0;z-index:1;writing-mode:vertical-rl;line-height:18px;padding-top:6px;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--text-dim);
     background:rgba(var(--accent-rgb),0.14);border-left:1px solid var(--border);border-right:1px solid var(--border);cursor:pointer;overflow:hidden;}
   .rm-today-line{position:absolute;top:0;bottom:0;width:2px;background:var(--cyan);box-shadow:0 0 5px rgba(var(--accent-rgb),0.9);z-index:2;pointer-events:none;}
@@ -868,6 +942,7 @@
           </button>
           <button class="hbtn" id="calNext">›</button>
           <div class="panel-marquee" id="calSchedCheckAlert"><div class="panel-marquee-track pink" id="calSchedCheckAlertTrack"></div></div>
+          <button class="hbtn icon" id="calTagToggleBtn" title="タグを非表示">🏷</button>
           <div class="cal-mode" id="calMode">
             <button data-mode="weekday" title="土日の幅を狭くする">平日</button>
             <button data-mode="weekend" title="月〜金の幅を狭くする">土日</button>
@@ -924,6 +999,8 @@
           <h2 id="roadTitle">🗺 ロードマップ</h2>
           <div class="panel-marquee" id="rmTodayAlert"><div class="panel-marquee-track blue" id="rmTodayAlertTrack"></div></div>
           <div class="rm-ctl">
+            <button class="rm-btn" id="rmPrevBtn" title="本日進行中（期間中・超過）の前の項目を、上下の真ん中へ">↑</button>
+            <button class="rm-btn" id="rmNextBtn" title="本日進行中（期間中・超過）の次の項目を、上下の真ん中へ">↓</button>
             <button class="rm-btn" id="rmTodayBtn" title="今日の位置へスクロール">今日へ</button>
             <button class="rm-btn" id="rmHideDone" title="【完】【延】【不要】の項目を隠す">完了を隠す</button>
             <button class="rm-btn" id="rmFoldDoneBtn" title="完了済みグループ（すべての項目が【完】【延】【不要】）を閉じる。もう一度押すと解除">完了▲</button>
@@ -934,6 +1011,7 @@
             <button class="rm-btn" id="rmZoomIn" title="拡大">＋</button>
           </div>
         </div>
+        <div class="rm-tabs" id="rmTabs"></div>
         <div class="rm-body">
           <div class="rm-header-row">
             <div class="rm-labels-static">項目</div>
@@ -995,7 +1073,8 @@
     <div class="modal-body">
       <div class="dm-list" id="dmList"></div>
       <div class="dm-form" id="dmAddForm">
-        <div class="row"><input type="text" id="dm-new-title" placeholder="予定を追加..." enterkeyhint="done"></div>
+        <div class="row"><input type="text" id="dm-new-title" placeholder="予定を追加..." enterkeyhint="done">
+          <select id="dm-new-kind" class="kind-sel" title="種別（予定=schedule.mw / 作業=schedule_work.mw / 私用=schedule_private.mw）"><option value="schedule">予定</option><option value="work">作業</option><option value="private">私用</option></select></div>
         <div class="row">
           <label class="chk"><input type="checkbox" id="dm-new-allday"> 終日</label>
           <input type="time" id="dm-new-start" value="09:00">
@@ -1101,14 +1180,15 @@
       </details>
     </div>
     <div class="btn-col">
-      <button class="hbtn" id="loadPick">📂 ファイルを選ぶ（schedule.mw / taskList.md / ロードマップ / 巡回ログ / colorRules.md / メモ付箋.md）</button>
+      <button class="hbtn" id="loadPick">📂 ファイルを選ぶ（schedule.mw / taskList.md / ロードマップ / 巡回ログ / colorRules.md / メモ付箋.md / schedule_work.mw / schedule_private.mw）</button>
       <button class="hbtn" id="exportSchedule">💾 schedule.mw を書き出す（Driveを使わないとき）</button>
       <button class="hbtn" id="exportTasks">💾 taskList.md を書き出す（Driveを使わないとき）</button>
       <button class="hbtn" id="exportRoadmap">💾 ロードマップ(.mw) を書き出す（Driveを使わないとき）</button>
       <button class="hbtn" id="exportNotes">💾 メモ付箋.md を書き出す（Driveを使わないとき）</button>
     </div>
     <p class="hint">
-      PCの <b>schedule.mw</b>・<b>taskList.md</b>・ロードマップ(.mw)・AI秘書の巡回ログ(<b>巡回_〜.txt</b>)・予定の色分けルール(<b>colorRules.md</b>)・急ぎメモ付箋(<b>メモ付箋.md</b>) を Googleドライブに置き、☁ か「ファイルを選ぶ」で読み込みます。複数まとめて選択できます。巡回ログは、いちばん新しいものを使います。<br>
+      PCの <b>schedule.mw</b>・<b>taskList.md</b>・ロードマップ(.mw)・AI秘書の巡回ログ(<b>巡回_〜.txt</b>)・予定の色分けルール(<b>colorRules.md</b>)・急ぎメモ付箋(<b>メモ付箋.md</b>) を Googleドライブに置き、☁ か「ファイルを選ぶ」で読み込みます。複数まとめて選択できます。巡回ログは、いちばん新しいものを使います。ロードマップは4つまで読み込めます（上のタブで切り替え）。<br>
+      PCが同じフォルダに置く <b>schedule_work.mw</b>（作業予定。タスクカードに「計画済」と出ます）と <b>schedule_private.mw</b>（私用の予定。カレンダーに「私用」の色で出ます）も読み込みます。この2つも、予定・タスクと同じように<b>タブレットで登録・変更・削除</b>できます（予定の追加・変更画面の「種別」で 予定／作業／私用 を選びます）。変更すると、数秒後に Drive の同じファイルへ保存します（Driveに無ければ新しく作ります）。作業予定は、変更した行だけを書き換え、コメントや並び・タスクIDとの紐づけはそのまま残します。無ければ何も出ません。<br>
       ファイルの種類は自動で判別します。読み込んだ内容はタブレットに保存されるので、次回は開くだけで表示されます。<br>
       タブレットで予定・タスク・色分けルール・付箋（下のタブ「付箋」）を変更すると、数秒後に Drive の同じファイルへ上書き保存します（☁ を押しても保存→最新の読み込みをします）。保存前に Drive 側が PC などで更新されていたら、上書きしてよいか確認します。<br>
       ※PC側では、Drive のファイルをダウンロードして元のファイルと差し替えてください。
@@ -1284,7 +1364,7 @@
     return events;
   }
 
-  function buildEventsByDate(events){
+  function buildEventsByDate(events, kind){
     var map={};
     events.forEach(function(ev){
       if(ev.cancelled) return;
@@ -1298,7 +1378,9 @@
           endTime:ev.allDay?"":ev.endTime,
           allDay:ev.allDay,
           isContinuation:i>0,
-          isMultiDay:days.length>1
+          isMultiDay:days.length>1,
+          kind:kind||"",
+          raw:ev.raw||"", idSuffix:ev.idSuffix||""
         });
       });
     });
@@ -1332,7 +1414,7 @@
         if(mode==="desc" && curTask){ curTask.description=descLines.join("\n").trim(); }
         curTask={
           id:uid(), title:trimmed.replace(/^###\s+/,"").trim(), column:curColumn||"To Do",
-          tags:[], priority:"medium", workload:"Normal", start:"", due:"",
+          tags:[], priority:"medium", workload:"Normal", start:"", due:"", completed:"",
           defaultExpanded:false, steps:[], description:""
         };
         tasks.push(curTask);
@@ -1356,8 +1438,10 @@
       if((mm=trimmed.match(/^-\s*tags:\s*\[(.*)\]$/))){ curTask.tags=mm[1].split(",").map(function(s){return s.trim();}).filter(Boolean); continue; }
       if((mm=trimmed.match(/^-\s*priority:\s*(.+)$/))){ curTask.priority=mm[1].trim(); continue; }
       if((mm=trimmed.match(/^-\s*workload:\s*(.+)$/))){ curTask.workload=mm[1].trim(); continue; }
+      if((mm=trimmed.match(/^-\s*assignee:\s*(.+)$/))){ curTask.assignee=mm[1].trim(); continue; }     // 担当者（書記 / AI自動）。森さん担当のタスクには無い
       if((mm=trimmed.match(/^-\s*start:\s*(.+)$/))){ curTask.start=mm[1].trim(); continue; }
       if((mm=trimmed.match(/^-\s*due:\s*(.+)$/))){ curTask.due=mm[1].trim(); continue; }
+      if((mm=trimmed.match(/^-\s*completed:\s*(.+)$/))){ curTask.completed=mm[1].trim(); continue; }
       if((mm=trimmed.match(/^-\s*defaultExpanded:\s*(.+)$/))){ curTask.defaultExpanded=(mm[1].trim()==="true"); continue; }
       if(/^-\s*steps:\s*$/.test(trimmed)){ mode="steps"; continue; }
       if(mode==="steps"){
@@ -1403,8 +1487,10 @@
         if(t.tags && t.tags.length) out.push("  - tags: ["+t.tags.join(", ")+"]");
         if(t.priority) out.push("  - priority: "+t.priority);
         if(t.workload) out.push("  - workload: "+t.workload);
+        if(t.assignee) out.push("  - assignee: "+t.assignee);
         if(t.start) out.push("  - start: "+t.start);
         if(t.due) out.push("  - due: "+t.due);
+        if(t.completed) out.push("  - completed: "+t.completed);
         out.push("  - defaultExpanded: "+(t.defaultExpanded?"true":"false"));
         if(t.steps && t.steps.length){
           out.push("  - steps:");
@@ -1421,10 +1507,25 @@
     return out.join("\n");
   }
 
+  // 行の書き方: 「項目名[タスクID] #タグ」。IDは複数でもよい（[A],[B]）。「{検収:月次,外注:なし}」のような補足は、棒には出さず別に持つ（保存時は書き戻す）
+  // IDのある項目は、対応するタスクがDoneでないまま期限（棒の終了日）を過ぎると、赤い「超過」の帯が出る（PC版と同じ）
   function splitTitleTag(str){
-    var m=str.match(/^(.*?)\s*#([\w\-]+)\s*$/);
-    if(m) return { title:m[1].trim(), tag:m[2] };
-    return { title:str.trim(), tag:"" };
+    var reIds=/^(.*?)\s*((?:\[[A-Za-z0-9_-]+\][\s,、]*)+)$/;
+    var ids=[], rest=str, meta="";
+    var mm=rest.match(/\s*(\{[^{}]*\})((?:\s*(?:\[[A-Za-z0-9_-]+\][\s,、]*)+)?)(\s*#[\w\-]+)?\s*$/);
+    if(mm){ meta=mm[1]; rest=rest.slice(0,mm.index)+(mm[2]||"")+(mm[3]||""); }
+    var im0=rest.match(reIds);                                   // 「… [ID]」（タグより後ろに書いたとき）
+    if(im0){ rest=im0[1]; ids=im0[2].match(/[A-Za-z0-9_-]+/g)||[]; }
+    var m=rest.match(/^(.*?)\s*#([\w\-]+)\s*$/);
+    var title=m ? m[1].trim() : rest.trim(), tag=m ? m[2] : "";
+    var im=title.match(reIds);                                   // 「項目名[ID] #タグ」（タグの前に書いたとき）
+    if(im){ title=im[1].trim(); ids=ids.concat(im[2].match(/[A-Za-z0-9_-]+/g)||[]); }
+    return { title:title, tag:tag, taskIds:ids, meta:meta };
+  }
+  function rmItemOverdue(it){
+    if(!it.taskIds || !it.taskIds.length) return false;
+    if(todayStr()<=it.end) return false;                       // 期限（棒の終了日）を過ぎていない
+    return tasks.some(function(t){ return it.taskIds.indexOf(t.id)>=0 && t.column!=="Done"; });
   }
   function detectStatus(title){
     if(/^【完】/.test(title)) return "done";
@@ -1447,8 +1548,8 @@
     function sectionParts(){
       return stack.filter(function(s){return s.type==="section";}).map(function(s){return s.name;});
     }
-    function makeItem(start,end,title,tag,milestone){
-      return { id:uid(), start:start, end:end, title:title, tag:tag, milestone:milestone, status:detectStatus(title) };
+    function makeItem(start,end,title,tag,milestone,taskIds,meta){
+      return { id:uid(), start:start, end:end, title:title, tag:tag, milestone:milestone, status:detectStatus(title), taskIds:taskIds||[], meta:meta||"" };
     }
 
     lines.forEach(function(raw){
@@ -1504,7 +1605,7 @@
         var days=parseInt(m[2],10)||1;
         var endD=addDaysStr(m[1], days-1);
         var tt=splitTitleTag(m[3]);
-        target.items.push(makeItem(m[1], endD, tt.title, tt.tag, false));
+        target.items.push(makeItem(m[1], endD, tt.title, tt.tag, false, tt.taskIds, tt.meta));
         lastEndDate=endD;
         return;
       }
@@ -1513,13 +1614,13 @@
         var start2=lastEndDate?addDaysStr(lastEndDate,1):todayStr();
         var end2=addDaysStr(start2, days2-1);
         var tt2=splitTitleTag(m[2]);
-        target.items.push(makeItem(start2, end2, tt2.title, tt2.tag, false));
+        target.items.push(makeItem(start2, end2, tt2.title, tt2.tag, false, tt2.taskIds, tt2.meta));
         lastEndDate=end2;
         return;
       }
       if((m=trimmed.match(/^(\d{4}-\d{2}-\d{2})\s*:\s*(.+)$/))){
         var tt3=splitTitleTag(m[2]);
-        target.items.push(makeItem(m[1], m[1], tt3.title, tt3.tag, true));
+        target.items.push(makeItem(m[1], m[1], tt3.title, tt3.tag, true, tt3.taskIds, tt3.meta));
         lastEndDate=m[1];
         return;
       }
@@ -1531,9 +1632,11 @@
   function repeatStr(s,n){ return new Array(Math.max(n,0)+1).join(s); }
   function buildRoadmapItemLine(it){
     var tagPart=it.tag ? (" #"+it.tag) : "";
-    if(it.milestone) return it.start+": "+it.title+tagPart;
+    var idPart=(it.taskIds && it.taskIds.length) ? ("["+it.taskIds.join("],[")+"]") : "";
+    var metaPart=it.meta||"";                                     // 「{検収:月次,…}」は、そのまま書き戻す
+    if(it.milestone) return it.start+": "+it.title+idPart+metaPart+tagPart;
     var days=dateRange(it.start,it.end).length;
-    return it.start+"/"+days+" days: "+it.title+tagPart;
+    return it.start+"/"+days+" days: "+it.title+idPart+metaPart+tagPart;
   }
   // PC版と同じ書式でロードマップの .mw を作り直す（「色調整」セクションはそのまま残す）
   function buildRoadmapMW(rows, colorLines){
@@ -1572,11 +1675,21 @@
   var KINDS={
     schedule:{label:"スケジュール (schedule.mw)"},
     tasks:{label:"タスク (taskList.md)"},
-    roadmap:{label:"ロードマップ (.mw)"},
+    roadmap:{label:"ロードマップ① (.mw)"},
+    roadmap2:{label:"ロードマップ② (.mw)"},
+    roadmap3:{label:"ロードマップ③ (.mw)"},
+    roadmap4:{label:"ロードマップ④ (.mw)"},
     patrol:{label:"AI秘書 巡回ログ (.txt)"},
     colorRules:{label:"予定の色分けルール (colorRules.md)"},
-    notes:{label:"急ぎメモ付箋 (メモ付箋.md)"}
+    notes:{label:"急ぎメモ付箋 (メモ付箋.md)"},
+    work:{label:"作業予定 (schedule_work.mw)"},
+    private:{label:"私用の予定 (schedule_private.mw)"}
   };
+  // ロードマップは4つまで読み込める（PC版の rmTabs と同じ）。同じ名前のファイルは同じ枠を更新し、新しい名前は空いている枠に入る
+  var RM_KINDS=["roadmap","roadmap2","roadmap3","roadmap4"];
+  var PRIVATE_FILE_NAME="schedule_private.mw"; // 私用の予定（schedule.mw と同じ書式）。予定・タスクと同じ双方向（タブレットで登録・変更・削除できる）
+  var WORK_FILE_NAME="schedule_work.mw"; // 作業予定（行末に「 #タスクID」）。同じく双方向。変更は該当の行だけを書き換え、コメントや並びは残す
+  var LINE_KINDS={ work:{file:"schedule_work.mw", head:"title: 作業予定\n\n", label:"作業"}, private:{file:"schedule_private.mw", head:"title: 私用の予定\n\n", label:"私用"} };
   /* ---- 予定の色分けルール（スマホ版と同じ。上のルールが優先）。colorRules.md として読み書きできる ---- */
   var COLOR_OPTIONS=[["red","赤"],["orange","オレンジ"],["yellow","黄"],["green","緑"],["cyan","水色"],["purple","紫"],["darkgray","グレー"]];
   var COLOR_HEX={red:"#ff4d6d", orange:"#ff9f43", yellow:"#ffd84d", green:"#4cd964", cyan:"#2fe4ff", purple:"#b07dff", darkgray:"#a9b5c0"};
@@ -1664,8 +1777,135 @@
   });
 
   var scheduleEvents=[], eventsByDate={};
+  var lineEvents={work:[], private:[]};   // 種類ごとに、取り込んだ元の文章から読んだ予定（raw = 元の行）。schedule.mw とは別に持つ
+  function cellEvents(ds){ return (eventsByDate[ds]||[]).filter(function(e){ return e.kind!=="work"; }); }
+  // 予定の日別一覧 = schedule.mw + schedule_work.mw（kind:"work"）+ schedule_private.mw（kind:"private"）
+  function rebuildEventsByDate(){
+    var map=buildEventsByDate(scheduleEvents);
+    ["work","private"].forEach(function(kind){
+      var km=buildEventsByDate(lineEvents[kind], kind);
+      Object.keys(km).forEach(function(k){ map[k]=(map[k]||[]).concat(km[k]); });
+    });
+    Object.keys(map).forEach(function(k){
+      map[k].sort(function(a,b){
+        if(a.allDay!==b.allDay) return a.allDay?-1:1;
+        return (a.time||"").localeCompare(b.time||"");
+      });
+    });
+    eventsByDate=map;
+  }
   var taskColumns=[], tasks=[];
   var roadmapRows=[];
+  var rmActive=Math.max(0, Math.min(3, parseInt(lsGet(LS_PREFIX+"rmActive")||"0",10)||0));                 // いま表示しているロードマップの枠（0〜3）。roadmapRows / roadmapColorSectionLines はこの枠のもの
+  var plannedIds={};              // タスクID -> 作業予定(schedule_work.mw)の行。「計画済」の表示用
+  function rmStore(){ return store[RM_KINDS[rmActive]]; }
+  // 作業予定（schedule_work.mw）・私用の予定（schedule_private.mw）: 「2026-12-01 13:00/2026-12-01 15:00: 作業名 #タスクID」の行。
+  // 作業予定の行末のIDは「 #ID」でも「[ID]」でもよい（PC版の parseWorkMW と同じ）。私用の予定には ID の決まりは無い（タイトルをそのまま使う）
+  // 各行に raw（元の行）と idSuffix（行末のID部分）を持たせ、編集のときは raw と同じ行だけを差し替える
+  function parseLineEvents(text, kind){
+    var out=[], withIds=(kind==="work");
+    var reTimed=/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})\/(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}):\s*(.*)$/;
+    var reSpan=/^(\d{4}-\d{2}-\d{2})\s*\/\s*(\d+)\s*days?:\s*(.*)$/;
+    var reAllDay=/^(\d{4}-\d{2}-\d{2}):\s*(.*)$/;
+    (text||"").split(/\r?\n/).forEach(function(raw){
+      var line=raw.trim();
+      if(!line || /^title\s*:/i.test(line) || line.indexOf("//")===0) return;
+      var cancelled=false;
+      if(line.charAt(0)==="×"){ cancelled=true; line=line.slice(1); }
+      var m, ev=null;
+      if((m=line.match(reTimed))){
+        ev={startDate:m[1], startTime:m[2], endDate:m[3], endTime:m[4], title:m[5].trim(), allDay:false};
+      }else if((m=line.match(reSpan))){
+        var days=parseInt(m[2],10)||1;
+        ev={startDate:m[1], startTime:"", endDate:addDaysStr(m[1], days-1), endTime:"", title:m[3].trim(), allDay:true};
+      }else if((m=line.match(reAllDay))){
+        ev={startDate:m[1], startTime:"", endDate:m[1], endTime:"", title:m[2].trim(), allDay:true};
+      }
+      if(!ev) return;
+      ev.id=uid(); ev.cancelled=cancelled; ev.raw=raw; ev.kind=kind; ev.idSuffix=""; ev.taskIds=[];
+      if(withIds){
+        // 行末のID。複数あるとき（[A],[B] や #A #B）は、そのすべてのタスクに対応する
+        var idm=ev.title.match(/^(.*?)\s*((?:(?:#[A-Za-z0-9_-]+|\[[A-Za-z0-9_-]+\])[\s,、]*)+)$/);
+        if(idm){
+          ev.idSuffix=ev.title.slice(idm[1].length);
+          ev.title=idm[1].trim();
+          (idm[2].match(/[A-Za-z0-9_-]+/g)||[]).forEach(function(x){ ev.taskIds.push(x); });
+        }
+      }
+      out.push(ev);
+    });
+    return out;
+  }
+  function buildPlannedIds(events){
+    var map={};
+    events.forEach(function(ev){
+      if(ev.cancelled) return;
+      ev.taskIds.forEach(function(tid){ (map[tid]=map[tid]||[]).push(ev); });
+    });
+    return map;
+  }
+  // 作業予定・私用の予定を、いまの本文から読み直す（「計画済」も合わせて更新）
+  function rebuildLineEvents(){
+    lineEvents.work=store.work ? parseLineEvents(store.work.text,"work") : [];
+    lineEvents.private=store.private ? parseLineEvents(store.private.text,"private") : [];
+    plannedIds=buildPlannedIds(lineEvents.work);
+  }
+  // 1行ぶんの文章（schedule.mw の書式。作業予定は行末にID部分を付け直す）
+  function buildEventLine(f){
+    var prefix=f.cancelled?"×":"", title=f.title+(f.idSuffix||"");
+    if(f.allDay){
+      if(f.startDate===f.endDate) return prefix+f.startDate+": "+title;
+      return prefix+f.startDate+" / "+dateRange(f.startDate, f.endDate).length+" days: "+title;
+    }
+    return prefix+f.startDate+" "+f.startTime+"/"+f.endDate+" "+f.endTime+": "+title;
+  }
+  // 種類のファイルの文章を、関数で書き換える。fn(parts) は [行, 改行, 行, 改行, …] の配列を直す。変えない行は1文字も変えない
+  function lineKindEdit(kind, fn){
+    var info=LINE_KINDS[kind];
+    if(!store[kind]){
+      store[kind]={text:info.head, name:info.file, loadedAt:Date.now(), modifiedAt:null, driveId:null, driveModified:null}; // 新しく作る（Driveにあれば、保存の前に確認する）
+    }
+    var base=store[kind].text||"";
+    var parts=base.split(/(\r?\n)/);
+    var next=fn(parts, base);
+    if(next===null || next===base) return false;
+    markEdited(kind, next);
+    rebuildLineEvents();
+    rebuildEventsByDate();
+    return true;
+  }
+  function lineFindIndex(parts, raw){
+    for(var i=0;i<parts.length;i+=2){ if(parts[i].trim()===String(raw).trim()) return i; }
+    return -1;
+  }
+  function lineAdd(kind, f){
+    return lineKindEdit(kind, function(parts, base){
+      var eol=base.indexOf("\r\n")>=0 ? "\r\n" : "\n";
+      return base.replace(/\s*$/,"")+eol+buildEventLine(f)+eol;
+    });
+  }
+  function lineUpdate(kind, raw, f){
+    var ok=lineKindEdit(kind, function(parts){
+      var i=lineFindIndex(parts, raw);
+      if(i<0) return null;
+      parts[i]=buildEventLine(f);
+      return parts.join("");
+    });
+    if(!ok) showToast("元の行が見つかりませんでした（Driveの更新で変わった可能性があります）。もう一度開いてください");
+    return ok;
+  }
+  function lineDelete(kind, raw){
+    var ok=lineKindEdit(kind, function(parts){
+      var i=lineFindIndex(parts, raw);
+      if(i<0) return null;
+      if(i+1<parts.length) parts.splice(i,2);     // その行と、続く改行
+      else if(i>0) parts.splice(i-1,2);           // 最後の行は、前の改行といっしょに
+      else parts.splice(i,1);
+      return parts.join("");
+    });
+    if(!ok) showToast("元の行が見つかりませんでした（Driveの更新で変わった可能性があります）。もう一度開いてください");
+    return ok;
+  }
   var notes=[], notesSrcText=null, notesReparsed=false; // notesSrcText = いまの notes のもとになっている（または書き出した）メモ付箋.md の本文
 
   function applyStore(){
@@ -1674,10 +1914,13 @@
       if(store.notes.text!==notesSrcText){ notes=parseNotesFileText(store.notes.text); notesSrcText=store.notes.text; notesReparsed=true; }
     }else if(notes.length || notesSrcText!==null){ notes=[]; notesSrcText=null; notesReparsed=true; }
     scheduleEvents=store.schedule ? parseScheduleMW(store.schedule.text) : [];
-    eventsByDate=buildEventsByDate(scheduleEvents);
+    rebuildLineEvents();
+    rebuildEventsByDate();
     var p=store.tasks ? parseTaskList(store.tasks.text) : {columns:[], tasks:[]};
     taskColumns=p.columns; tasks=p.tasks;
-    roadmapRows=store.roadmap ? parseRoadmapMW(store.roadmap.text) : [];
+    if(!rmStore()){ for(var ri=0;ri<RM_KINDS.length;ri++){ if(store[RM_KINDS[ri]]){ rmActive=ri; break; } } }
+    if(rmStore()){ roadmapRows=parseRoadmapMW(rmStore().text); }
+    else{ roadmapRows=[]; roadmapColorSectionLines=null; }
     if(store.colorRules){
       var rules=parseColorRules(store.colorRules.text);
       if(rules.length) colorRules=rules;
@@ -1698,7 +1941,7 @@
   }
   function saveScheduleEvents(){
     markEdited("schedule", buildScheduleMW(scheduleEvents));
-    eventsByDate=buildEventsByDate(scheduleEvents);
+    rebuildEventsByDate();
   }
   function saveTasks(){
     markEdited("tasks", buildTaskListMarkdown(taskColumns, tasks));
@@ -1706,12 +1949,16 @@
   function dirtyKinds(){ return Object.keys(store).filter(function(k){ return store[k] && store[k].dirty; }); }
   function updateDirtyMark(){
     document.getElementById("driveQuickBtn").classList.toggle("dirty", dirtyKinds().length>0);
+    if(document.getElementById("rmTabs")) rmRenderTabs(); // ロードマップのタブの「●」（未保存）も合わせる
   }
 
   // Decides which board a picked file feeds: 巡回ログ .txt = patrol; colorRules.md = 色分けルール; メモ付箋.md = 付箋; .md = tasks; .mw with section/group = roadmap; other .mw = schedule.
   function detectKind(name, text){
     var lower=(name||"").toLowerCase();
     if(/\.txt$/.test(lower) && (/巡回/.test(name) || /^\s*巡回結果/.test(text) || /^[■\s]*[①②]?\s*(予定チェック|タスク期限チェック)/m.test(text))) return "patrol";
+    if(lower===PRIVATE_FILE_NAME) return "private"; // 私用の予定。「schedule」を含むので、予定の判定より先に見る
+    if(/^schedule_reservation/.test(lower)) return null; // 予約の予定は、タブレットでは扱わない（予定 schedule.mw として取り違えない）
+    if(lower===WORK_FILE_NAME) return "work"; // 作業予定（schedule_work.mw）。「schedule」を含むので、予定の判定より先に見る
     if(/colorrules/.test(lower) || /^#\s*予定の色分けルール/m.test(text)) return "colorRules";
     if(/メモ付箋/.test(name||"") || /^#\s*急ぎメモ付箋\s*$/m.test(text)) return "notes"; // 急ぎメモ付箋（メモ付箋.md）
     // タスクは taskList.md か、タスクの書式（## 列 / ### タスク）の .md だけ（メモなど別の .md を取り違えないように）
@@ -1742,6 +1989,14 @@
       var f=files[i];
       var text=await readFile(f);
       var kind=text==null ? null : detectKind(f.name, text);
+      if(kind==="roadmap"){                                 // ロードマップは4つまで: 同じ名前の枠か、空いている枠へ
+        var taken=picked.map(function(p){ return p.kind; });
+        var slot=null, si;
+        for(si=0;si<RM_KINDS.length && !slot;si++){ var ss=store[RM_KINDS[si]]; if(ss && ss.name===f.name && taken.indexOf(RM_KINDS[si])<0) slot=RM_KINDS[si]; }
+        for(si=0;si<RM_KINDS.length && !slot;si++){ if(!store[RM_KINDS[si]] && taken.indexOf(RM_KINDS[si])<0) slot=RM_KINDS[si]; }
+        if(!slot){ skipped.push(f.name+"（ロードマップは4つまで）"); continue; }
+        kind=slot;
+      }
       if(!kind){ skipped.push(f.name); continue; }
       picked.push({kind:kind, file:f, text:text});
     }
@@ -1897,6 +2152,58 @@
     if(isCompact()) renderDayPanel(); else renderCalendar();
   }
 
+  // 予定名の先頭の「[ﾘﾓ会]」「[場所]」などを、丸い四角で囲んだタグのように見せる（PC版の fillTitleWithTag と同じ）。prefix は、タグの前に付ける文字（時刻など）
+  // split=true: 時刻・タグ（1行目 .ch）と内容（2行目 .cb）に分ける。時刻のある予定だけ「two」（2行表示）になる。時刻のない予定は「タグ 内容」の1行
+  function fillTitleWithTag(parent, prefix, title, split, endText){
+    var outer=parent, body=null;
+    if(split){ parent=document.createElement("span"); parent.className="ch"; outer.appendChild(parent); }
+    if(prefix && split){
+      var ct=document.createElement("span"); ct.className="ct";
+      ct.appendChild(document.createTextNode(prefix.replace(/\s+$/,"")));
+      if(endText){ var et=document.createElement("span"); et.className="et"; et.textContent="-"+endText; ct.appendChild(et); }
+      parent.appendChild(ct);
+      parent.appendChild(document.createTextNode(" "));
+    } else if(prefix) parent.appendChild(document.createTextNode(prefix));
+    var rest=String(title||""), m;
+    while((m=rest.match(/^\[([^\]]+)\]\s*/))){
+      var tg=document.createElement("span");
+      tg.className="ev-tag"; tg.textContent=m[1];
+      parent.appendChild(tg);
+      rest=rest.slice(m[0].length);
+    }
+    if(split){
+      if(rest){ body=document.createElement("span"); body.className="cb"; body.textContent=rest; outer.appendChild(body); }
+      if(!parent.firstChild){ outer.removeChild(parent); }
+      else if(parent.querySelector(".ct")) outer.classList.add("two");
+    } else if(rest) parent.appendChild(document.createTextNode(rest));
+  }
+  // 🏷 タグの表示・非表示（起動したときは、いつも表示）
+  var calTagsHidden=false;
+  function applyCalTagsHidden(){
+    ["calGrid","weekGrid","weekBigGrid"].forEach(function(id){ var g=document.getElementById(id); if(g) g.classList.toggle("hide-tags", calTagsHidden); });
+    var b=document.getElementById("calTagToggleBtn");
+    b.classList.toggle("off", calTagsHidden);
+    b.title=calTagsHidden ? "タグを表示" : "タグを非表示";
+  }
+  document.getElementById("calTagToggleBtn").addEventListener("click", function(){
+    calTagsHidden=!calTagsHidden;
+    applyCalTagsHidden();
+    if(currentView==="viewCal") renderCalendar(); // 1行・2行で高さが変わるので、入る件数を測り直す
+  });
+  // マスに入りきらない予定は、後ろから外して「+N件」にする（2行表示のチップは高さが違うので、実際に測る）
+  function fitCalChips(cell, total){
+    var chips=[].slice.call(cell.querySelectorAll(".cal-chip"));
+    var more=null;
+    function over(){ return cell.scrollHeight>cell.clientHeight+1; }
+    if(!cell.clientHeight || !over()) return;
+    more=el("div","cal-more","");
+    cell.appendChild(more);
+    while(chips.length>1 && over()){
+      cell.removeChild(chips.pop());
+      more.textContent="+"+(total-chips.length)+"件";
+    }
+    if(!more.textContent) more.textContent="+"+(total-chips.length)+"件";
+  }
   // How many chips fit in one cell — derived from the rendered cell height so it adapts to orientation.
   function chipsPerCell(rows){
     var grid=document.getElementById("calGrid");
@@ -1925,7 +2232,7 @@
     var todayS=todayStr();
     grid.style.gridTemplateRows="repeat("+rowsNeeded+", minmax(0, 1fr))";
     applyCalMode();
-    var showMax=chipsPerCell(rowsNeeded);
+    applyCalTagsHidden();
 
     for(var i=0;i<rowsNeeded*7;i++){
       var cellDate=new Date(gridStart); cellDate.setDate(gridStart.getDate()+i);
@@ -1938,19 +2245,18 @@
       // 2か月表示では、月の1日に「12/1」のように月も出す
       var m1=currentLayout==="cal2" && cellDate.getDate()===1;
       cell.appendChild(el("div","cal-date"+(m1?" m1":""), m1 ? (cellDate.getMonth()+1)+"/1" : cellDate.getDate()));
-      var dayEvents=eventsByDate[dStr]||[];
-      var limit=dayEvents.length>showMax ? showMax-1 : showMax;
-      dayEvents.slice(0,limit).forEach(function(ev){
-        var color=scheduleEventColorClass(ev.title);
-        cell.appendChild(el("div","cal-chip"+(ev.allDay?" allday":"")+(ev.isContinuation?" cont":"")+(color?" "+color:""),
-          (ev.time?ev.time+" ":"")+ev.title));
+      var dayEvents=cellEvents(dStr); // 作業予定は日付マスには出さない（1日の予定・X月X日の予定にだけ出す。PC版と同じ）
+      dayEvents.forEach(function(ev){
+        var color=ev.kind ? "" : scheduleEventColorClass(ev.title);
+        var chip=el("div","cal-chip"+(ev.allDay?" allday":"")+(ev.isContinuation?" cont":"")+(ev.kind?" kind-"+ev.kind:"")+(color?" "+color:""));
+        fillTitleWithTag(chip, ev.time ? ev.time+" " : "", ev.title, true, ev.endTime);
+        cell.appendChild(chip);
       });
-      if(dayEvents.length>limit) cell.appendChild(el("div","cal-more","+"+(dayEvents.length-limit)+"件"));
-
       cell.addEventListener("click", (function(dStr){
         return function(){ onCellTap(dStr); }; // 1回で日を選ぶ・2回で登録の選択
       })(dStr));
       grid.appendChild(cell);
+      fitCalChips(cell, dayEvents.length);
     }
     renderDayPanel();
   }
@@ -2018,6 +2324,7 @@
   var WEEK_CELL_ORDER=[0,3,1,4,2,5,6];
   function renderWeek(grid, big){
     clearChildren(grid);
+    grid.classList.toggle("hide-tags", calTagsHidden);
     var sel=new Date(selectedDayStr+"T00:00:00");
     var start=new Date(sel); start.setDate(sel.getDate()-sel.getDay());
     var end=new Date(start); end.setDate(start.getDate()+6);
@@ -2039,16 +2346,19 @@
       head.appendChild(el("span","d",d.getDate()));
       head.appendChild(el("span",null,DOW_NAMES[d.getDay()]));
       cell.appendChild(head);
-      var evs=eventsByDate[ds]||[];
+      var evs=cellEvents(ds);
       var limit=evs.length>maxEv ? maxEv-1 : maxEv;
       evs.slice(0,limit).forEach(function(ev){
         var row=el("div","wk-ev");
         var dot=el("span","dot");
         var c=COLOR_HEX[scheduleEventColorClass(ev.title).replace("sched-","")];
-        if(c) dot.style.background=c; else if(ev.allDay) dot.style.background="var(--violet)";
+        if(ev.kind==="private") dot.style.background="#ff8ad0";
+        else if(c) dot.style.background=c; else if(ev.allDay) dot.style.background="var(--violet)";
         row.appendChild(dot);
         if(ev.time) row.appendChild(el("span","tm",ev.time));
-        row.appendChild(el("span","tx",ev.title));
+        var tx=el("span","tx");
+        fillTitleWithTag(tx, "", ev.title, false);
+        row.appendChild(tx);
         cell.appendChild(row);
       });
       if(evs.length>limit) cell.appendChild(el("div","wk-more","+"+(evs.length-limit)+"件"));
@@ -2085,10 +2395,10 @@
     if(allDay.length){
       var top=el("div","tl-allday");
       allDay.forEach(function(ev){
-        var color=scheduleEventColorClass(ev.title);
-        var row=el("div","day-event allday"+(color?" "+color:""));
+        var color=ev.kind ? "" : scheduleEventColorClass(ev.title);
+        var row=el("div","day-event allday"+(ev.kind?" kind-"+ev.kind:"")+(color?" "+color:""));
         row.appendChild(el("div","day-time", ev.isContinuation?"終日（継続）":"終日"));
-        row.appendChild(el("div","day-title", ev.title));
+        var adt=el("div","day-title"); fillTitleWithTag(adt, "", ev.title, false); row.appendChild(adt);
         row.addEventListener("click", function(){ openDayModal(dStr, {edit:ev}); });
         top.appendChild(row);
       });
@@ -2153,9 +2463,9 @@
     }
     items.forEach(function(it){
       var ev=it.ev;
-      var color=scheduleEventColorClass(ev.title);
+      var color=ev.kind ? "" : scheduleEventColorClass(ev.title);
       // 45分未満の予定は高さが足りないので「時刻 タイトル」を1行で出す
-      var b=el("div","day-event tl-ev"+(color?" "+color:"")+(it.e-it.s<45?" short":""));
+      var b=el("div","day-event tl-ev"+(ev.kind?" kind-"+ev.kind:"")+(color?" "+color:"")+(it.e-it.s<45?" short":""));
       b.dataset.start=ev.time;
       if(ev.endTime) b.dataset.end=ev.endTime;
       b.style.top=((it.s-startH*60)*px)+"px";
@@ -2163,7 +2473,7 @@
       b.style.left="calc("+(it.lane*100/it.lanes)+"% + 2px)";
       b.style.width="calc("+(100/it.lanes)+"% - 4px)";
       b.appendChild(el("div","day-time", ev.time+"–"+(ev.endTime||"")));
-      b.appendChild(el("div","day-title", ev.title));
+      var tdt=el("div","day-title"); fillTitleWithTag(tdt, "", ev.title, false); b.appendChild(tdt);
       b.addEventListener("click", function(e){ e.stopPropagation(); openDayModal(dStr, {edit:ev}); });
       tl.appendChild(b);
     });
@@ -2259,6 +2569,29 @@
     scheduleEvents=scheduleEvents.filter(function(e){return e.id!==id;});
     saveScheduleEvents();
   }
+  // 種別（schedule=予定 / work=作業 / private=私用）ごとの登録・変更・削除。それぞれ自分のファイルだけを書き換える
+  function addToKind(kind, f){
+    if(kind==="schedule"){ addScheduleEvent(f.startDate, f.title, f.allDay, f.startTime, f.endTime); return true; }
+    return lineAdd(kind, f);
+  }
+  function removeFromKind(kind, ev){
+    if(kind==="schedule"){ deleteScheduleEvent(ev.id); return true; }
+    return lineDelete(kind, ev.raw);
+  }
+  function findSourceEvent(ev){
+    var list=(ev.kind && lineEvents[ev.kind]) ? lineEvents[ev.kind] : scheduleEvents;
+    return list.find(function(e){ return e.id===ev.id; });
+  }
+  // 変更。種別が同じなら、その種別のファイルの該当行だけを差し替える。種別を変えたときは、新しい種別へ追加してから元から削除する（移動）
+  function applyEventEdit(ev, f, newKind){
+    var oldKind=ev.kind||"schedule";
+    if(oldKind===newKind){
+      if(oldKind==="schedule"){ updateScheduleEvent(ev.id, f); return true; }
+      return lineUpdate(oldKind, ev.raw, Object.assign({}, f, {idSuffix:ev.idSuffix}));
+    }
+    if(!addToKind(newKind, f)) return false;
+    return removeFromKind(oldKind, ev);
+  }
 
   var dayModalStr=null;
   // opts.slot=分 → その時刻で追加欄を開く / opts.edit=予定 → その予定を変更する状態で開く
@@ -2277,6 +2610,7 @@
   }
   function resetDayAddForm(start, end){
     document.getElementById("dm-new-title").value="";
+    document.getElementById("dm-new-kind").value="schedule";
     document.getElementById("dm-new-allday").checked=false;
     document.getElementById("dm-new-start").value=start;
     document.getElementById("dm-new-end").value=end;
@@ -2291,6 +2625,7 @@
   function refreshAfterScheduleEdit(){
     renderDayEventsList(dayModalStr);
     renderCalendar();
+    renderKanban(); // 作業予定を変えたら、タスクの「計画済」も合わせる
     refreshMarquees(true);
   }
 
@@ -2309,12 +2644,13 @@
     });
   }
   function renderDayEventRow(dStr, ev){
-    var rowColor=scheduleEventColorClass(ev.title);
-    var row=el("div","dm-row"+(ev.allDay?" allday":"")+(rowColor?" "+rowColor:""));
+    var rowColor=ev.kind ? "" : scheduleEventColorClass(ev.title);
+    var row=el("div","dm-row"+(ev.allDay?" allday":"")+(ev.kind?" kind-"+ev.kind:"")+(rowColor?" "+rowColor:""));
     row.appendChild(el("span","t", ev.allDay?"終日":(ev.time+(ev.endTime?"–"+ev.endTime:""))));
-    row.appendChild(el("span","title", (ev.isContinuation?"（続き）":"")+ev.title));
+    var ttl=el("span","title"); fillTitleWithTag(ttl, ev.isContinuation?"（続き）":"", ev.title, false); row.appendChild(ttl);
     var editBtn=el("button","icon-btn","✏️"); editBtn.title="変更";
     var delBtn=el("button","icon-btn","✕"); delBtn.title="削除";
+    if(ev.kind){ var kl=el("span","dm-kind kind-"+ev.kind, LINE_KINDS[ev.kind].label); row.insertBefore(kl, row.firstChild.nextSibling); } // 作業・私用の印
     row.appendChild(editBtn); row.appendChild(delBtn);
     editBtn.addEventListener("click", function(){ row.replaceWith(renderDayEditForm(dStr, ev)); });
     delBtn.addEventListener("click", function(){ confirmDeleteEvent(ev); });
@@ -2323,16 +2659,26 @@
   function confirmDeleteEvent(ev){
     var msg=ev.isMultiDay?"複数日にまたがる予定です。すべての日程を削除します。よろしいですか？":"「"+ev.title+"」を削除します。よろしいですか？";
     if(!confirm(msg)) return;
-    deleteScheduleEvent(ev.id);
+    if(!removeFromKind(ev.kind||"schedule", ev)) return;
     refreshAfterScheduleEdit();
     showToast("予定を削除しました");
   }
+  function makeKindSelect(cur){
+    var sel=el("select","kind-sel");
+    [["schedule","予定"],["work","作業"],["private","私用"]].forEach(function(o){
+      var op=el("option",null,o[1]); op.value=o[0]; if(o[0]===cur) op.selected=true; sel.appendChild(op);
+    });
+    sel.title="種別（予定=schedule.mw / 作業=schedule_work.mw / 私用=schedule_private.mw）";
+    return sel;
+  }
   function renderDayEditForm(dStr, ev){
-    var src=scheduleEvents.find(function(e){ return e.id===ev.id; }) || {startDate:dStr, endDate:dStr};
+    var src=findSourceEvent(ev) || {startDate:dStr, endDate:dStr};
     var wrap=el("div","dm-form focus");
     var row1=el("div","row");
     var titleInput=el("input"); titleInput.type="text"; titleInput.value=ev.title;
     row1.appendChild(titleInput);
+    var kindSel=makeKindSelect(ev.kind||"schedule"); // 種別（予定／作業／私用）。変えると、その種別のファイルへ移す
+    row1.appendChild(kindSel);
     // 日付（複数日の予定は開始日。変えると日数を保ったまま動かす）
     var row2=el("div","row");
     var dateInput=el("input"); dateInput.type="date"; dateInput.value=src.startDate;
@@ -2358,8 +2704,9 @@
       if(!alldayCb.checked && endInput.value && startInput.value && endInput.value<=startInput.value){ showToast("終了時刻は開始時刻より後にしてください"); return; }
       var newStart=dateInput.value || src.startDate;
       var moved=newStart!==src.startDate;
-      updateScheduleEvent(ev.id, { title:t, allDay:alldayCb.checked, startTime:startInput.value, endTime:endInput.value,
-        startDate:newStart, endDate:addDays(src.endDate, dayDiff(src.startDate, newStart)) });
+      var fields={ title:t, allDay:alldayCb.checked, startTime:alldayCb.checked?"":startInput.value, endTime:alldayCb.checked?"":endInput.value,
+        startDate:newStart, endDate:addDays(src.endDate, dayDiff(src.startDate, newStart)) };
+      if(!applyEventEdit(ev, fields, kindSel.value)) return;
       refreshAfterScheduleEdit();
       if(moved){ var d=new Date(newStart+"T00:00:00"); showToast("予定を "+(d.getMonth()+1)+"/"+d.getDate()+"("+DOW_NAMES[d.getDay()]+") に移動しました"); }
       else showToast("予定を変更しました");
@@ -2374,7 +2721,9 @@
     var allDay=document.getElementById("dm-new-allday").checked;
     var s=document.getElementById("dm-new-start").value, e=document.getElementById("dm-new-end").value;
     if(!allDay && s && e && e<=s){ showToast("終了時刻は開始時刻より後にしてください"); return; }
-    addScheduleEvent(dayModalStr, title, allDay, s, e);
+    var kindSel=document.getElementById("dm-new-kind");
+    var added=addToKind(kindSel.value, {startDate:dayModalStr, endDate:dayModalStr, title:title, allDay:allDay, startTime:allDay?"":s, endTime:allDay?"":e});
+    if(!added) return;
     document.getElementById("dm-new-title").value="";
     refreshAfterScheduleEdit();
     showToast("予定を追加しました");
@@ -2683,13 +3032,39 @@
     var diff=Math.round((new Date(t.due+"T00:00:00").getTime()-todayObj().getTime())/86400000);
     return diff>=0 && diff<=2;
   }
-  function sortTasks(list){
-    return list.slice().sort(function(a,b){
-      if(!a.due && !b.due) return 0;
-      if(!a.due) return 1;
-      if(!b.due) return -1;
-      return a.due<b.due?-1:(a.due>b.due?1:0);
+  // 並び替え（PC版と同じ）: Done以外は期日の昇順、Doneは降順。期日のないタスクは最後
+  function sortOneColumnByDue(col){
+    var idxs=[];
+    tasks.forEach(function(t,i){ if(t.column===col) idxs.push(i); });
+    if(idxs.length<2) return;
+    var asc=(col!=="Done");
+    var sorted=idxs.map(function(i){ return tasks[i]; }).sort(function(a,b){
+      var da=a.due||"", db=b.due||"";
+      if(!da && !db) return 0;
+      if(!da) return 1;
+      if(!db) return -1;
+      return asc ? (da<db?-1:(da>db?1:0)) : (da>db?-1:(da<db?1:0));
     });
+    idxs.forEach(function(i,k){ tasks[i]=sorted[k]; });
+  }
+  function sortKanbanColumnByDue(col){
+    sortOneColumnByDue(col);
+    saveTasks();
+    renderKanban();
+    showToast("「"+col+"」を期日順に並び替えました（"+(col==="Done"?"降順":"昇順")+"）");
+  }
+  // 新規・期日や種類を変えたタスクは、その列で「自分より期日が遅い最初のカード」の前へ（期日のないカードは最後）
+  function placeTaskByDue(t){
+    tasks=tasks.filter(function(x){return x!==t;});
+    var at=-1, last=-1;
+    for(var i=0;i<tasks.length;i++){
+      var x=tasks[i];
+      if(x.column!==t.column) continue;
+      last=i;
+      if(at<0 && t.due && (!x.due || x.due>t.due)) at=i;
+    }
+    if(at<0) at=(last<0?tasks.length:last+1);
+    tasks.splice(at,0,t);
   }
   function tagColor(tag){
     var h=0; for(var i=0;i<tag.length;i++){ h=(h*31+tag.charCodeAt(i))|0; }
@@ -2701,6 +3076,24 @@
     return p.length===3 ? (parseInt(p[1],10)+"/"+parseInt(p[2],10)) : s;
   }
 
+  // 「残」「累計残」ボタンで、タスクを絞り込んで表示する（null = すべて表示）。PC版の kanbanFilter と同じ
+  //   {type:"remain"} … 今日が期限で、未完了　/　{type:"cum", days:N} … 期限が「N日前〜今日」で、未完了
+  var kanbanFilter=null;
+  function kanbanFilterMatch(t){
+    if(!kanbanFilter) return true;
+    var todayS=todayStr();
+    if(t.column==="Done" || !t.due) return false;
+    if(kanbanFilter.type==="remain") return t.due===todayS;
+    var from=addDaysStr(todayS, -kanbanFilter.days);
+    return t.due>=from && t.due<=todayS;
+  }
+  function setKanbanFilter(f){
+    kanbanFilter=f;
+    renderKanban();
+    if(f) showToast(f.type==="remain" ? "「残」のタスクだけを表示しています（もう一度押すと、すべて表示）"
+                                     : "「累計残」（"+f.days+"日前〜今日）のタスクだけを表示しています（もう一度押すと、すべて表示）");
+  }
+  document.addEventListener("click", function(){ var m=document.getElementById("statCumMenu"); if(m) m.classList.remove("open"); });
   function renderStats(){
     var row=document.getElementById("statRow");
     clearChildren(row);
@@ -2712,8 +3105,30 @@
     var overdue=tasks.filter(isOverdue).length;
     row.appendChild(el("span","stat","今日 "+todays.length));
     row.appendChild(el("span","stat","完了 "+done));
-    row.appendChild(el("span","stat","残 "+(todays.length-done)));
-    row.appendChild(el("span","stat"+(cumulative?" warn":""),"累計残 "+cumulative));
+    var bRemain=el("button","stat"+(kanbanFilter && kanbanFilter.type==="remain"?" active":""),"残 "+(todays.length-done));
+    bRemain.type="button"; bRemain.id="statRemain"; bRemain.title="今日が期限で、まだ終わっていないタスクだけを表示（もう一度押すと、すべて表示）";
+    bRemain.addEventListener("click", function(e){
+      e.stopPropagation();
+      setKanbanFilter((kanbanFilter && kanbanFilter.type==="remain") ? null : {type:"remain"});
+    });
+    row.appendChild(bRemain);
+    var wrapCum=el("span","stat-wrap");
+    var bCum=el("button","stat"+(cumulative?" warn":"")+(kanbanFilter && kanbanFilter.type==="cum"?" active":""),"累計残 "+cumulative);
+    bCum.type="button"; bCum.id="statCumulative"; bCum.title="期限が過ぎて、まだ終わっていないタスクだけを表示（遡る日数を選びます。もう一度押すと、すべて表示）";
+    var menu=el("div","stat-menu"); menu.id="statCumMenu";
+    [1,2,3,4,5].forEach(function(n){
+      var it=el("button","stat-menu-item"+(kanbanFilter && kanbanFilter.type==="cum" && kanbanFilter.days===n?" active":""),n+"日前");
+      it.type="button"; it.dataset.days=String(n);
+      it.addEventListener("click", function(e){ e.stopPropagation(); menu.classList.remove("open"); setKanbanFilter({type:"cum", days:n}); });
+      menu.appendChild(it);
+    });
+    bCum.addEventListener("click", function(e){
+      e.stopPropagation();
+      if(kanbanFilter && kanbanFilter.type==="cum"){ setKanbanFilter(null); return; }   // 絞り込み中に押すと、解除
+      menu.classList.toggle("open");
+    });
+    wrapCum.appendChild(bCum); wrapCum.appendChild(menu);
+    row.appendChild(wrapCum);
     if(overdue) row.appendChild(el("span","stat warn","期限切れ "+overdue));
   }
 
@@ -2729,12 +3144,19 @@
       return;
     }
     taskColumns.forEach(function(col){
-      var colTasks=sortTasks(tasks.filter(function(t){return t.column===col;}));
+      var colTasks=tasks.filter(function(t){return t.column===col && kanbanFilterMatch(t);}); // 並びはファイルの順（PC版と同じ）。「残」「累計残」で絞り込み中は該当するものだけ
       var kcol=el("div","panel kcol");
       kcol.dataset.column=col;
       var head=el("div","panel-head");
       head.appendChild(el("h2",null,(COLUMN_ICONS[col]||"📌")+" "+col));
-      head.appendChild(el("span","kcol-count",colTasks.length));
+      var headRight=el("span","kcol-right");
+      headRight.appendChild(el("span","kcol-count",colTasks.length));
+      var sortBtn=el("button","kcol-sort","▦");
+      sortBtn.type="button";
+      sortBtn.title="「"+col+"」だけを期日順に並び替え（"+(col==="Done"?"降順":"昇順")+"）";
+      sortBtn.addEventListener("click", function(e){ e.stopPropagation(); sortKanbanColumnByDue(col); });
+      headRight.appendChild(sortBtn);
+      head.appendChild(headRight);
       kcol.appendChild(head);
       var body=el("div","kcol-body");
       colTasks.forEach(function(t){ body.appendChild(renderCard(t, true)); });
@@ -2759,12 +3181,28 @@
     if(t.tags && t.tags.length>3) meta.appendChild(el("span","kbadge","+"+(t.tags.length-3)));
     if(t.workload && t.workload!=="Normal") meta.appendChild(el("span","kbadge workload",(t.workload==="Extreme"?"⚡":"🔥")+t.workload));
     card.appendChild(meta);
-    if(t.steps && t.steps.length){
+    var hasSteps=!!(t.steps && t.steps.length), progLabel="";
+    if(hasSteps){
       var done=t.steps.filter(function(s){return s.done;}).length;
       var prog=el("div","kprog");
       var bar=el("div","kprog-bar"); bar.style.width=Math.round(done/t.steps.length*100)+"%";
       prog.appendChild(bar); card.appendChild(prog);
-      card.appendChild(el("div","kprog-label",done+"/"+t.steps.length+" 完了"));
+      progLabel=done+"/"+t.steps.length+" 完了";
+    }
+    // 進捗バーの下の段: 左に進捗、右端に 担当者のタグ（書記=紫 / AI自動=赤 / それ以外=灰）と「計画済」（schedule_work.mw にこのタスクのIDの行があるとき）
+    var planned=plannedIds[t.id];
+    if(hasSteps || t.assignee || (planned && planned.length)){
+      var foot=el("div","kcard-foot");
+      if(progLabel) foot.appendChild(el("div","kprog-label",progLabel));
+      var fb=el("span","foot-badges");
+      if(t.assignee) fb.appendChild(el("span","kbadge assignee"+(t.assignee==="書記" ? " as-scribe" : t.assignee==="AI自動" ? " as-ai" : ""),t.assignee));
+      if(planned && planned.length){
+        var pb=el("span","kbadge planned","計画済");
+        pb.title=planned.map(function(e){ return e.startDate+(e.startTime?" "+e.startTime+"-"+e.endTime:""); }).join("\n");
+        fb.appendChild(pb);
+      }
+      foot.appendChild(fb);
+      card.appendChild(foot);
     }
     card.addEventListener("click", function(){
       if(Date.now()<suppressClickUntil) return;
@@ -2796,7 +3234,7 @@
     currentTaskId=null; isNewTask=true;
     draftTask={
       id:uid(), title:"", column:defaultColumn||(taskColumns.indexOf("To Do")!==-1?"To Do":taskColumns[0]), tags:[], priority:"medium",
-      workload:"Normal", start:todayStr(), due:dueStr||"", defaultExpanded:false, steps:[], description:""
+      workload:"Normal", start:todayStr(), due:dueStr||"", completed:"", defaultExpanded:false, steps:[], description:""
     };
     document.getElementById("taskModalTitle").textContent="タスク登録";
     document.getElementById("tf-delete").style.visibility="hidden";
@@ -2865,12 +3303,17 @@
     d.due=document.getElementById("tf-due").value;
     d.tags=document.getElementById("tf-tags").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
     d.description=document.getElementById("tf-desc").value;
+    // assignee / completed は画面で編集しないが、draftTask（cloneTask）が持っているので、そのまま保存される
     if(isNewTask){
-      tasks.push(d);
+      if(d.column==="Done" && !d.completed) d.completed=todayStr();
+      tasks.push(d); placeTaskByDue(d);
     }else{
       var i=tasks.findIndex(function(x){return x.id===currentTaskId;});
       if(i<0) return;
+      var before=tasks[i];
+      if(d.column==="Done" && before.column!=="Done" && !d.completed) d.completed=todayStr();
       tasks[i]=d;
+      if(before.column!==d.column || before.due!==d.due) placeTaskByDue(d);
     }
     saveTasks();
     renderAll();
@@ -2896,7 +3339,10 @@
   function moveTaskToColumn(id, col){
     var task=tasks.find(function(x){return x.id===id;});
     if(!task || task.column===col){ renderKanban(); return; }
+    var oldCol=task.column;
     task.column=col;
+    if(col==="Done" && oldCol!=="Done" && !task.completed) task.completed=todayStr();   // 完了日が空なら、今日（PC版と同じ）
+    placeTaskByDue(task);
     saveTasks();
     renderAll();
     showToast("「"+task.title+"」を「"+col+"」に移動しました");
@@ -3027,6 +3473,73 @@
     sc.scrollLeft=Math.max(0, rmXOfDate(todayStr()) + rmPxPerDay/2 - sc.clientWidth/2);
     return true;
   }
+  // 最初に開いたとき: 今日を横の真ん中に、本日進行中の項目のうち一番上のものを上下の真ん中に（PC版の rmInitialView と同じ）
+  function rmInitialView(){
+    var sc=document.getElementById("rmTrackScroll");
+    if(!rmLayout || !sc.clientWidth || !sc.clientHeight) return false;
+    rmScrollToToday();
+    rmCenterNow();
+    return true;
+  }
+  // 本日進行中（今日が期間中 ＋ 「超過」の帯が出ている）の棒を上から順に。【完】【延】【不要】などの項目は数えない
+  function rmNextCandidates(){
+    var todayS=todayStr(), ids={};
+    roadmapRows.forEach(function(g){ g.items.forEach(function(it){ if(!it.status && ((it.start<=todayS && todayS<=it.end) || rmItemOverdue(it))) ids[it.id]=true; }); });
+    return [].filter.call(document.querySelectorAll("#roadmapInner .rm-bar"), function(b){ return ids[b.dataset.itemId]; });
+  }
+  function rmCenterBarVertically(target){
+    var sc=document.getElementById("rmTrackScroll");
+    var row=target.closest(".rm-track-item")||target;
+    var scR=sc.getBoundingClientRect(), rR=row.getBoundingClientRect();
+    var k=(sc.offsetHeight>0) ? scR.height/sc.offsetHeight : 1;
+    var rowTop=sc.scrollTop+(rR.top-scR.top)/k, rowH=rR.height/k;
+    sc.scrollTop=Math.max(0, rowTop+rowH/2-sc.clientHeight/2);
+    document.getElementById("rmLabels").scrollTop=sc.scrollTop;
+  }
+  var rmNextLastId=null;
+  function rmCenterNow(){
+    var sc=document.getElementById("rmTrackScroll"), cand=rmNextCandidates();
+    if(!cand.length){ sc.scrollTop=0; document.getElementById("rmLabels").scrollTop=0; return; }
+    rmNextLastId=cand[0].dataset.itemId;
+    rmCenterBarVertically(cand[0]);
+  }
+  function rmCenterNext(dir){
+    dir = dir===-1 ? -1 : 1;                          // 1: ↓（次の項目）　-1: ↑（前の項目）
+    var cand=rmNextCandidates();
+    if(!cand.length){ showToast("今日が期間中の項目はありません"); return; }
+    var idx=-1;
+    for(var i=0;i<cand.length;i++){ if(cand[i].dataset.itemId===rmNextLastId){ idx=i; break; } }
+    var ni = idx<0 ? (dir===1 ? 0 : cand.length-1) : (idx+dir+cand.length)%cand.length;
+    rmNextLastId=cand[ni].dataset.itemId;
+    rmCenterBarVertically(cand[ni]);
+  }
+  // 複数のロードマップ（最大4つ）の切り替え
+  function rmTabLabel(name){
+    var m=(name||"").match(/^Roadmap_(.+)\.mw$/i);
+    return m ? m[1] : (name||"").replace(/\.mw$/i,"").slice(0,4);
+  }
+  function rmRenderTabs(){
+    var bar=document.getElementById("rmTabs");
+    clearChildren(bar);
+    var n=RM_KINDS.filter(function(k){ return store[k]; }).length;
+    bar.classList.toggle("multi", n>1);
+    if(n<2) return;
+    RM_KINDS.forEach(function(k, i){
+      if(!store[k]) return;
+      var b=el("button","rm-tab"+(i===rmActive?" on":"")+(store[k].dirty?" dirty":""), rmTabLabel(store[k].name));
+      b.type="button"; b.title=store[k].name;
+      b.addEventListener("click", function(){ rmSwitchTab(i); });
+      bar.appendChild(b);
+    });
+  }
+  function rmSwitchTab(i){
+    if(i===rmActive || !store[RM_KINDS[i]]) return;
+    rmActive=i; lsSet(LS_PREFIX+"rmActive", String(i));
+    var rows=parseRoadmapMW(store[RM_KINDS[i]].text);
+    roadmapRows=rows;
+    renderRoadmap();
+    rmInitialView();
+  }
   function rmVisibleItems(g){ return g.items.filter(function(it){ return !(rmHideDone && it.status); }); }
 
   function renderRoadmap(){
@@ -3039,12 +3552,13 @@
     var f=rmFold();
     document.getElementById("rmFoldDoneBtn").classList.toggle("on", !!f.ad);
     document.getElementById("rmFoldPastBtn").classList.toggle("on", !!f.ap);
-    document.getElementById("roadTitle").textContent="🗺 "+(store.roadmap ? store.roadmap.name.replace(/\.mw$/,"") : "ロードマップ");
+    document.getElementById("roadTitle").textContent="🗺 "+(rmStore() ? rmStore().name.replace(/\.mw$/,"") : "ロードマップ");
+    rmRenderTabs();
 
     var allItems=[];
     roadmapRows.forEach(function(g){ rmVisibleItems(g).forEach(function(it){ allItems.push(it); }); });
     if(!allItems.length){
-      inner.appendChild(el("div","roadmap-empty", store.roadmap ? "ロードマップの項目がありません" : "ロードマップが未読込です。\n右上の ⚙ 設定 →「データ」からロードマップの .mw を読み込んでください。"));
+      inner.appendChild(el("div","roadmap-empty", rmStore() ? "ロードマップの項目がありません" : "ロードマップが未読込です。\n右上の ⚙ 設定 →「データ」からロードマップの .mw を読み込んでください。"));
       rmLayout=null;
       updateRoadmapTodayAlert(true);
       return;
@@ -3099,7 +3613,8 @@
       }
       dayCount++;
       var wd=cd.getDay(), bandColor=null;
-      if(wd===0 || isJapaneseHoliday(cd)) bandColor="rgba(255,90,120,0.1)";
+      var isKyu=(eventsByDate[ds]||[]).some(function(ev){ return /^\s*\[休\]/.test(ev.title||""); }); // 「[休]」の予定がある日も、日曜と同じ赤い帯
+      if(wd===0 || isKyu || isJapaneseHoliday(cd)) bandColor="rgba(255,90,120,0.1)";
       else if(wd===6) bandColor="rgba(var(--accent-rgb),0.09)";
       if(bandColor){
         var band=el("div","rm-day-band");
@@ -3172,6 +3687,20 @@
         var trow=el("div","rm-track-item");
         inner.appendChild(trow);
         var sI=dIdx(it.start), eI=dIdx(it.end);
+        // 期限（棒の終了日）を過ぎても、対応するタスクがDoneでないとき: 棒の終了日の翌日から今日まで赤い帯（PC版と同じ）
+        if(rmItemOverdue(it)){
+          var OV_TUCK=10;
+          var oLeft=(it.milestone ? xStart(it.end)+8 : xEnd(it.end)-OV_TUCK), oRight=xEnd(todayStr());
+          var ovVisible=Math.max(oRight-(oLeft+OV_TUCK), 3*rmPxPerDay, 40);
+          if(oRight>oLeft+OV_TUCK){
+            var ob=el("div","rm-overdue-band");
+            ob.style.left=oLeft+"px"; ob.style.width=(OV_TUCK+ovVisible)+"px"; ob.style.paddingLeft=OV_TUCK+"px";
+            ob.appendChild(el("span","rm-overdue-text","超 過"));
+            ob.dataset.itemId=it.id;
+            ob.title="期限超過（未完了）: "+it.title+"　期限 "+it.end;
+            trow.appendChild(ob);
+          }
+        }
         var left=xStart(it.start);
         var width=xEnd(it.end)-left-(dayColl[eI]?0:2);
         if(it.milestone ? dayColl[sI] : ((dayColl[sI]||dayColl[eI]) && width<=0)) return; // 折りたたんだ月の中だけの項目は描かない
@@ -3192,7 +3721,7 @@
     });
     updateCurrentMonthLabel();
     updateRoadmapTodayAlert(true);
-    if(!rmScrolledToToday && rmScrollToToday()) rmScrolledToToday=true;
+    if(!rmScrolledToToday && rmInitialView()) rmScrolledToToday=true;
   }
 
   // 今日を含む項目を、セクション／グループ名つきで流す（PC版と同じ）
@@ -3200,7 +3729,7 @@
     var todayS=todayStr(), parts=[];
     roadmapRows.forEach(function(g){
       var label=(g.sectionParts||[]).concat(g.groupName?[g.groupName]:[]).join(" / ");
-      g.items.forEach(function(it){ if(it.start<=todayS && todayS<=it.end) parts.push("["+label+"] "+it.title); });
+      g.items.forEach(function(it){ if((it.start<=todayS && todayS<=it.end) || rmItemOverdue(it)) parts.push("["+label+"] "+it.title+(rmItemOverdue(it) ? "（超過）" : "")); });
     });
     runPanelMarquee("rmTodayAlert", "rmTodayAlertTrack", parts.length ? "📘 本日進行中: "+parts.join(" ／ ") : "", force);
   }
@@ -3228,16 +3757,20 @@
     idx=Math.max(0, Math.min(RM_ZOOM_STEPS.length-1, idx+dir));
     rmPxPerDay=RM_ZOOM_STEPS[idx];
     lsSet(LS_PREFIX+"rmZoom", String(rmPxPerDay));
-    rmRerenderKeepAnchor();
+    renderRoadmap();
+    rmScrollToToday();      // 拡大・縮小のあとは、「今日へ」を押したときと同じく、今日が横の真ん中（PC版と同じ）
   }
   document.getElementById("rmZoomIn").addEventListener("click", function(){ rmZoom(1); });
   document.getElementById("rmZoomReset").addEventListener("click", function(){
     rmPxPerDay=RM_PX_PER_DAY_DEFAULT;
     lsSet(LS_PREFIX+"rmZoom", String(rmPxPerDay));
-    rmRerenderKeepAnchor();
+    renderRoadmap();
+    rmScrollToToday();
   });
   document.getElementById("rmZoomOut").addEventListener("click", function(){ rmZoom(-1); });
   document.getElementById("rmTodayBtn").addEventListener("click", rmScrollToToday);
+  document.getElementById("rmNextBtn").addEventListener("click", function(){ rmCenterNext(1); });
+  document.getElementById("rmPrevBtn").addEventListener("click", function(){ rmCenterNext(-1); });
   document.getElementById("rmHideDone").addEventListener("click", function(){
     rmHideDone=!rmHideDone;
     lsSet(LS_PREFIX+"rmHideDone", rmHideDone?"1":"0");
@@ -3272,7 +3805,7 @@
     return null;
   }
   function saveRoadmapEdits(){
-    markEdited("roadmap", buildRoadmapMW(roadmapRows, roadmapColorSectionLines));
+    markEdited(RM_KINDS[rmActive], buildRoadmapMW(roadmapRows, roadmapColorSectionLines));
   }
   function closeRmItemModal(){ closeOverlay("rmItemModal"); rmEditingItemId=null; rmAddingRowId=null; }
   function syncStatusButtons(){
@@ -3293,7 +3826,7 @@
     openOverlay("rmItemModal");
   }
   function openRmItemAddModal(rowId){
-    if(!store.roadmap) return;
+    if(!rmStore()) return;
     var row=roadmapRows.find(function(r){ return r.id===rowId; });
     rmEditingItemId=null; rmAddingRowId=rowId;
     document.getElementById("rmItemModalTitle").textContent="項目を追加"+(row && row.groupName?"（"+row.groupName+"）":"");
@@ -3357,7 +3890,7 @@
       var row=roadmapRows.find(function(r){ return r.id===rmAddingRowId; });
       if(row){
         delete rmFold().g[rmGroupKey(row)]; rmFoldSave();
-        row.items.push({ id:uid(), start:start, end:end, title:title, tag:"", milestone:(start===end), status:detectStatus(title) });
+        row.items.push({ id:uid(), start:start, end:end, title:title, tag:"", milestone:(start===end), status:detectStatus(title), taskIds:[], meta:"" });
       }
     }
     closeRmItemModal();
@@ -3444,7 +3977,7 @@
   }
   document.getElementById("exportSchedule").addEventListener("click", function(){ exportKind("schedule"); });
   document.getElementById("exportTasks").addEventListener("click", function(){ exportKind("tasks"); });
-  document.getElementById("exportRoadmap").addEventListener("click", function(){ exportKind("roadmap"); });
+  document.getElementById("exportRoadmap").addEventListener("click", function(){ exportKind(RM_KINDS[rmActive]); });
   document.getElementById("exportNotes").addEventListener("click", function(){ exportKind("notes"); });
 
   /* =====================================================================
@@ -3773,9 +4306,10 @@
       if(found){
         s.driveId=found.id;
         // 付箋をタブレットで先に作った（Drive のメモ付箋.md をまだ読み込んでいない）ときに、PC の付箋を黙って上書きしない
-        if(kind==="notes" && !s.driveModified && !s.modifiedAt &&
+        // 作業予定・私用の予定も同じ: タブレットで先に作った（Drive のファイルをまだ読み込んでいない）ときに、PC の内容を黙って上書きしない
+        if((kind==="notes" || kind==="work" || kind==="private") && !s.driveModified && !s.modifiedAt &&
            !confirm("Drive にはすでに "+s.name+" があります（このタブレットはまだ読み込んでいません）。\n\n"+
-                    "OK: タブレットの付箋で上書きする（Drive側の付箋は消えます）\nキャンセル: 保存しない（タブレットの変更は残ります）")){ s.driveId=null; return "kept"; }
+                    "OK: タブレットの内容で上書きする（Drive側の内容は消えます）\nキャンセル: 保存しない（タブレットの変更は残ります）")){ s.driveId=null; return "kept"; }
       }
     }
     if(s.driveId){
@@ -3843,7 +4377,7 @@
   }
   // 読み込み対象: .mw と .md はすべて、巡回ログ(.txt)は名前がいちばん新しい1件だけ
   function pickDriveFiles(list){
-    var picked=list.filter(function(f){ return /\.(mw|md)$/i.test(f.name); });
+    var picked=list.filter(function(f){ return /\.(mw|md)$/i.test(f.name) && !/^schedule_reservation/i.test(f.name); });
     var patrol=list.filter(function(f){ return /巡回.*\.txt$/i.test(f.name); }).sort(function(a,b){ return a.name<b.name?1:-1; })[0];
     if(patrol) picked.push(patrol);
     return picked;
