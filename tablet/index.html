@@ -101,12 +101,12 @@
   /* ---------- 流れる文字（PC版のヘッダー通知・NEXT・AI秘書チェック） ---------- */
   .header-alert{flex:1;position:relative;height:28px;overflow:hidden;min-width:40px;}
   .header-alert-track{position:absolute;top:0;left:0;white-space:nowrap;font-size:19px;font-weight:800;line-height:28px;color:#4cd964;text-shadow:0 0 10px rgba(76,217,100,0.6);}
-  .header-alert-track.scrolling{animation-name:headerAlertScroll, headerAlertGlowGreen;animation-timing-function:linear, ease-in-out;animation-iteration-count:infinite, infinite;}
+  .header-alert-track.scrolling{animation-name:headerAlertScroll;animation-timing-function:linear, ease-in-out;animation-iteration-count:infinite, infinite;}
   .header-alert-track.arrived{position:static;display:block;width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;color:#ff4d6d;
-    animation:headerAlertGlowRed 1s ease-in-out infinite;}
+    text-shadow:0 0 12px rgba(255,77,109,0.9);}
   /* 赤の「開始時刻です」は中央表示。入りきらない長さのときだけ流す */
   .header-alert-track.arrived.scrolling{position:absolute;display:inline-block;width:auto;text-align:left;overflow:visible;
-    animation-name:headerAlertScroll, headerAlertGlowRed;animation-timing-function:linear, ease-in-out;animation-iteration-count:infinite, infinite;}
+    animation-name:headerAlertScroll;animation-timing-function:linear, ease-in-out;animation-iteration-count:infinite, infinite;}
   .next-row{display:flex;padding:8px 8px 0;flex-shrink:0;}
   .next-row .panel-marquee{margin:0;height:26px;}
   .next-row .panel-marquee-track{font-size:17px;line-height:26px;}
@@ -118,15 +118,15 @@
   .panel-marquee-track{position:absolute;top:0;left:0;white-space:nowrap;font-size:15px;font-weight:700;line-height:24px;}
   .panel-marquee-track.scrolling{animation-timing-function:linear, ease-in-out;animation-iteration-count:infinite, infinite;}
   .panel-marquee-track.yellow{color:#ffd84d;text-shadow:0 0 6px rgba(255,216,77,0.5);}
-  .panel-marquee-track.yellow.scrolling{animation-name:headerAlertScroll, panelGlowYellow;}
+  .panel-marquee-track.yellow.scrolling{animation-name:headerAlertScroll;}
   .panel-marquee-track.green{color:#4cd964;text-shadow:0 0 6px rgba(76,217,100,0.5);}
-  .panel-marquee-track.green.scrolling{animation-name:headerAlertScroll, panelGlowGreen;}
+  .panel-marquee-track.green.scrolling{animation-name:headerAlertScroll;}
   .panel-marquee-track.red{color:#ff4d6d;text-shadow:0 0 6px rgba(255,77,109,0.5);}
-  .panel-marquee-track.red.scrolling{animation-name:headerAlertScroll, panelGlowRed;}
+  .panel-marquee-track.red.scrolling{animation-name:headerAlertScroll;}
   .panel-marquee-track.pink{color:#ff4da6;text-shadow:0 0 6px rgba(255,77,166,0.5);}
-  .panel-marquee-track.pink.scrolling{animation-name:headerAlertScroll, panelGlowPink;}
+  .panel-marquee-track.pink.scrolling{animation-name:headerAlertScroll;}
   .panel-marquee-track.orange{color:#ff9f43;text-shadow:0 0 6px rgba(255,159,67,0.5);}
-  .panel-marquee-track.orange.scrolling{animation-name:headerAlertScroll, panelGlowOrange;}
+  .panel-marquee-track.orange.scrolling{animation-name:headerAlertScroll;}
   @keyframes panelGlowYellow{ 0%,100%{ text-shadow:0 0 4px rgba(255,216,77,0.4); opacity:0.75; } 50%{ text-shadow:0 0 16px rgba(255,216,77,1); opacity:1; } }
   @keyframes panelGlowGreen{ 0%,100%{ text-shadow:0 0 4px rgba(76,217,100,0.4); opacity:0.75; } 50%{ text-shadow:0 0 16px rgba(76,217,100,1); opacity:1; } }
   @keyframes panelGlowRed{ 0%,100%{ text-shadow:0 0 4px rgba(255,77,109,0.4); opacity:0.75; } 50%{ text-shadow:0 0 16px rgba(255,77,109,1); opacity:1; } }
@@ -278,23 +278,15 @@
   .cal-chip.sched-darkgray{border-left-color:#5a6168 !important;background:rgba(90,97,104,0.3) !important;color:#c4c9ce;}
   html[data-theme="accessibility"] .cal-chip,html[data-theme="minimal"] .cal-chip{text-shadow:none;}
   html:not([data-theme="accessibility"]):not([data-theme="minimal"]) #calGrid .cal-chip .ct{color:var(--cyan-soft);opacity:1;}
-  /* 今日はゆっくり発光、選んだ日は青く点滅発光（PC版と同じ。設定で「予定の発光」を切ると止まる） */
-  @keyframes todayGlow{
-    0%,100%{box-shadow:0 0 5px rgba(var(--accent-rgb),0.28), inset 0 0 5px rgba(var(--accent-rgb),0.08);}
-    50%{box-shadow:0 0 13px rgba(var(--accent-rgb),0.6), inset 0 0 9px rgba(var(--accent-rgb),0.2);}
-  }
-  @keyframes selBlink{
-    0%,100%{border-color:rgba(77,163,255,0.55);box-shadow:0 0 0 1px rgba(77,163,255,0.3),0 0 3px rgba(77,163,255,0.25);}
-    50%{border-color:#4da3ff;box-shadow:0 0 0 1.5px rgba(77,163,255,0.9),0 0 11px 2px rgba(77,163,255,0.7);}
-  }
-  html:not([data-theme="accessibility"]):not([data-theme="minimal"]):not(.no-glow) .cal-cell.today{animation:todayGlow var(--glow-period) ease-in-out infinite;}
-  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .cal-cell.selected{border-color:#4da3ff;box-shadow:0 0 0 1px rgba(77,163,255,0.5),0 0 8px rgba(77,163,255,0.5);}
-  html:not([data-theme="accessibility"]):not([data-theme="minimal"]):not(.no-glow) .cal-cell.selected{animation:selBlink var(--glow-period) ease-in-out infinite;}
-  @media (prefers-reduced-motion: reduce){ .cal-cell.today,.cal-cell.selected{animation:none !important;} }
+  /* 今日・選んだ日の枠は、動かさない（静的な枠: 今日=水色の発光、選んだ日=黄色っぽい枠） */
   /* 右側の見出し: 1行に収め（折り返さない）、件数は見出しの下に横書きで出す */
   #dayHead{flex-wrap:wrap;row-gap:0;}
   #dayTitle{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;}
   #dayHead .fold-btn{margin-left:0;}
+  #paneToggle[hidden]{display:none;}
+  /* 「今日の予定」と「この日が期限のタスク」は、同じ領域で切り替える（週間カレンダ表示中は切り替えなし） */
+  #dayPanel.show-sched #dueHead,#dayPanel.show-sched #dueTasks,#dayPanel.show-tasks #dayList,#dayPanel.show-tasks #dueHead{display:none !important;}
+  #dayPanel.day-fill.show-tasks #dueTasks{flex:1 1 0;min-height:0;max-height:none;}
   #daySub{order:5;flex:0 0 100%;white-space:nowrap;line-height:1.3;}
   #daySub:empty{display:none;}
   #dayHead{margin:2px 2px 3px;min-height:30px;}
@@ -303,7 +295,8 @@
   #dayPanel.week-only #dayHead{flex:none;}
   #dayPanel.week-only .next-row,#dayPanel.week-only #dayList,#dayPanel.week-only #dueHead,#dayPanel.week-only #dueTasks,#dayPanel.week-only #weekSec .sec-h{display:none !important;}
   #dayPanel.week-only #weekSec{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;}
-  #dayPanel.week-only #weekGrid{flex:1;min-height:0;gap:4px;grid-template-rows:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,0.85fr);}  /* 土・ミニカレンダの行は低く、月〜金の行を縦に伸ばす */
+  #dayPanel.week-only #weekGrid{flex:1;min-height:0;gap:4px;grid-template-rows:repeat(3,minmax(0,1fr)) minmax(auto,0.7fr);}  /* 最後の行（土・ミニカレンダ）は、月間カレンダの5〜6週が全部入る高さ。残りを日〜金で分ける */
+  #dayPanel.week-only #weekGrid .wk-mini{overflow:visible;}
   #dayPanel.week-only #weekGrid .wk-cell{padding:3px 5px;}
   #dayPanel.week-only #weekGrid .wk-head{margin-bottom:0;}
   #dayPanel.week-only #weekGrid .wk-cell{min-height:0;}
@@ -386,9 +379,10 @@
   .day-event.allday{border-left-color:var(--violet);background:rgba(138,125,255,0.12);}
   /* 今日の予定の状態（PC版と同じ判定）: 次=黄 / 開始20分前=緑 / 時間中=赤 で点滅発光。
      色分けクラス(sched-*)は背景が !important なので、背景の色付けは inset の影で重ねる */
-  .day-event.event-next{animation:eventGlowYellow 2.4s ease-in-out infinite;}
-  .day-event.event-upcoming{animation:eventGlowGreen 2.4s ease-in-out infinite;}
-  .day-event.event-ongoing{animation:eventGlowRed 2.4s ease-in-out infinite;}
+  /* 動かさず、発光し続ける（静的な影） */
+  .day-event.event-next{box-shadow:0 0 10px rgba(255,216,77,0.75), inset 0 0 0 999px rgba(255,216,77,0.1); border-color:rgba(255,216,77,0.95);}
+  .day-event.event-upcoming{box-shadow:0 0 10px rgba(76,217,100,0.75), inset 0 0 0 999px rgba(76,217,100,0.1); border-color:rgba(76,217,100,0.95);}
+  .day-event.event-ongoing{box-shadow:0 0 10px rgba(255,77,109,0.75), inset 0 0 0 999px rgba(255,77,109,0.1); border-color:rgba(255,77,109,0.95);}
   .day-event.event-done{opacity:0.45;}
   @keyframes eventGlowYellow{
     0%,100%{ box-shadow:0 0 2px rgba(255,216,77,0.25), inset 0 0 0 999px rgba(255,216,77,0.04); border-color:rgba(255,216,77,0.45); }
@@ -490,7 +484,7 @@
   #roadPanel{flex:1 1 0;min-width:0;}
   #roadPanel .panel-head .panel-marquee{flex:1 1 0;min-width:60px;}
   .panel-marquee-track.blue{color:#4da3ff;text-shadow:0 0 6px rgba(77,163,255,0.5);}
-  .panel-marquee-track.blue.scrolling{animation-name:headerAlertScroll, panelGlowBlue;}
+  .panel-marquee-track.blue.scrolling{animation-name:headerAlertScroll;}
   @keyframes panelGlowBlue{ 0%,100%{ text-shadow:0 0 4px rgba(77,163,255,0.4); opacity:0.75; } 50%{ text-shadow:0 0 16px rgba(77,163,255,1); opacity:1; } }
   html[data-theme="accessibility"] .panel-marquee-track.blue,html[data-theme="minimal"] .panel-marquee-track.blue{color:#0b5fff;}
   .rm-ctl{display:flex;gap:4px;flex-shrink:0;}
@@ -542,8 +536,8 @@
   .rm-tab.on{background:rgba(var(--accent-rgb),0.28);color:var(--cyan-soft);font-weight:700;}
   .rm-tab.dirty::after{content:" ●";color:var(--amber);}
   /* 期限（棒の終了日）を過ぎても、紐づくタスクが未完了のとき: 棒の終了日の翌日から今日まで赤い帯 */
-  .rm-overdue-band{position:absolute;top:4px;height:24px;border-radius:5px;box-sizing:border-box;background:rgba(255,77,109,0.82);box-shadow:0 0 6px rgba(255,77,109,0.45);z-index:0;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;font-size:12.5px;font-weight:700;color:#FFE04D;text-shadow:0 1px 2px rgba(0,0,0,0.7);animation:rmOverBand 1.1s ease-in-out infinite;}
-  .rm-overdue-text{letter-spacing:0.12em;animation:rmOverText 1.1s ease-in-out infinite;}
+  .rm-overdue-band{position:absolute;top:4px;height:24px;border-radius:5px;box-sizing:border-box;background:rgba(255,77,109,0.82);box-shadow:0 0 6px rgba(255,77,109,0.45);z-index:0;cursor:pointer;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;font-size:12.5px;font-weight:700;color:#FFE04D;text-shadow:0 0 6px #FFE04D;box-shadow:0 0 12px 2px rgba(255,77,109,0.85);}
+  .rm-overdue-text{letter-spacing:0.12em;}
   @keyframes rmOverBand{0%,100%{box-shadow:0 0 3px rgba(255,77,109,0.45);filter:brightness(0.88);}50%{box-shadow:0 0 16px 3px rgba(255,77,109,1);filter:brightness(1.4);}}
   @keyframes rmOverText{0%,100%{text-shadow:0 1px 2px rgba(0,0,0,0.7);}50%{text-shadow:0 0 6px #FFE04D,0 0 12px #FFB400;}}
   @media (prefers-reduced-motion: reduce){ .rm-overdue-band,.rm-overdue-text{animation:none;} }
@@ -629,13 +623,13 @@
     0%,100%{box-shadow:0 0 0 1px rgba(var(--glow-rgb),0.3),0 0 3px rgba(var(--glow-rgb),0.2);}
     50%{box-shadow:0 0 0 1.5px rgba(var(--glow-rgb),0.85),0 0 10px 2px rgba(var(--glow-rgb),0.65);}
   }
-  .snote.dl-over{animation:dueBlinkNote 2.4s ease-in-out infinite;}
+  .snote.dl-over{box-shadow:0 0 0 1.5px rgba(var(--glow-rgb),0.85),0 0 10px 2px rgba(var(--glow-rgb),0.6);}
   .snote.dl-today{box-shadow:0 0 0 1px rgba(255,180,84,0.4),0 0 6px rgba(255,180,84,0.35);}
   @media (prefers-reduced-motion: reduce){ .snote.dl-over{animation:none;box-shadow:0 0 0 1.5px rgba(var(--glow-rgb),0.8),0 0 8px rgba(var(--glow-rgb),0.5);} }
   /* 白い着せ替え（アクセシビリティ重視・ミニマリズム）: 付箋も白地。文字は濃い色のまま */
   html[data-theme="accessibility"] .snote,html[data-theme="minimal"] .snote,
   html[data-theme="accessibility"] .snote[data-color],html[data-theme="minimal"] .snote[data-color]{background:#ffffff;box-shadow:none;}
-  html[data-theme="accessibility"] .snote.dl-over,html[data-theme="minimal"] .snote.dl-over{animation:dueBlinkNote 2.4s ease-in-out infinite;}
+  html[data-theme="accessibility"] .snote.dl-over,html[data-theme="minimal"] .snote.dl-over{box-shadow:0 0 0 1.5px rgba(var(--glow-rgb),0.85),0 0 8px 1px rgba(var(--glow-rgb),0.5);}
   html[data-theme="accessibility"] .snote.dl-today,html[data-theme="minimal"] .snote.dl-today{box-shadow:0 0 0 1px rgba(184,92,0,0.5),0 0 6px rgba(184,92,0,0.3);}
   html[data-theme="accessibility"] .snote textarea,html[data-theme="minimal"] .snote textarea{background:#f1f4f5;color:var(--text);}
   html[data-theme="accessibility"] .snote input[type=date],html[data-theme="minimal"] .snote input[type=date],
@@ -955,7 +949,6 @@
       radial-gradient(34% 40% at 20% 78%, rgba(45,212,191,0.22), transparent),
       radial-gradient(38% 44% at 82% 82%, rgba(251,191,36,0.18), transparent);
     filter:blur(70px);opacity:0.7;
-    animation:mmMeshmove 17s ease-in-out infinite;
   }
   @keyframes mmMeshmove{
     0%,100%{transform:translate(0,0) scale(1);}
@@ -1078,6 +1071,9 @@
       <div class="panel" id="dayPanel">
         <div class="day-scroll" id="dayScroll">
           <div class="sec-h" id="dayHead"><h2 id="dayTitle"></h2>
+            <button class="fold-btn" id="paneToggle" title="この日が期限のタスクを表示">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 4.5M3.5 12l1.5 1.5L7.5 10.5M3.5 18l1.5 1.5L7.5 16.5"/></svg>
+            </button>
             <button class="fold-btn" id="weekToggle" title="週間カレンダを展開" style="margin-left:0;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M7.5 13h3M13.5 13h3M7.5 17h3M13.5 17h3"/></svg>
             </button><span class="sub" id="daySub"></span></div>
@@ -2397,6 +2393,7 @@
   function wideRightPanel(){
     return currentLayout==="cal1" && !document.documentElement.classList.contains("compact") && window.matchMedia("(orientation: landscape)").matches;
   }
+  var dayPane=lsGet(LS_PREFIX+"dayPane")==="tasks" ? "tasks" : "sched"; // 右側の「今日の予定 / この日が期限のタスク」の切り替え（保存）
   function renderDayPanel(){
     try{ sessionStorage.setItem(LS_PREFIX+"selectedDay", JSON.stringify({day:selectedDayStr, on:todayStr()})); }catch(e){}
     document.getElementById("weekSec").hidden=!weekOpen;
@@ -2404,6 +2401,11 @@
     document.getElementById("dayPanel").classList.toggle("week-open", weekOpen);
     document.getElementById("dayPanel").classList.toggle("week-only", wideR && weekOpen);  // 週間カレンダ表示: 見出しを1つにして、週間カレンダを縦に広げる（CSS）
     document.getElementById("dayPanel").classList.toggle("day-fill", wideR && !weekOpen);  // 1日の予定表示: 予定の表示域を縦に伸ばす（CSS）
+    var paneOn=!weekOpen && showTaskSec, showTasks=paneOn && dayPane==="tasks";
+    var dpEl=document.getElementById("dayPanel"), ptBtn=document.getElementById("paneToggle");
+    dpEl.classList.toggle("show-tasks", showTasks); dpEl.classList.toggle("show-sched", paneOn && !showTasks);
+    ptBtn.hidden=!paneOn; ptBtn.classList.toggle("on", showTasks);
+    ptBtn.title=showTasks ? "今日の予定（タイムスケジュール）を表示" : "この日が期限のタスクを表示";
     document.getElementById("weekToggle").classList.toggle("on", weekOpen);
     document.getElementById("weekToggle").title=weekOpen ? "週間カレンダを閉じる" : "週間カレンダを展開";
     renderWeek(document.getElementById("weekGrid"), false);
@@ -2435,8 +2437,17 @@
     document.getElementById("dueSub").textContent=dueTasks.length ? dueTasks.length+"件" : "";
     if(!dueTasks.length){ var n=el("div","empty","なし"); n.style.padding="6px"; n.style.fontSize="12px"; due.appendChild(n); }
     dueTasks.forEach(function(t){ due.appendChild(renderCard(t)); });
+    if(showTasks){ // タスク表示のときの見出し
+      document.getElementById("dayTitle").textContent="✅ "+(d.getMonth()+1)+"/"+d.getDate()+"("+DOW_NAMES[d.getDay()]+")"+(isToday?" 今日":"")+"が期限のタスク";
+      document.getElementById("daySub").textContent=dueTasks.length ? dueTasks.length+"件" : "";
+    }
     updateTodayListRowStates();
   }
+  document.getElementById("paneToggle").addEventListener("click", function(){
+    dayPane=(dayPane==="tasks") ? "sched" : "tasks";
+    lsSet(LS_PREFIX+"dayPane", dayPane);
+    renderDayPanel();
+  });
   document.getElementById("weekToggle").addEventListener("click", function(){
     weekOpen=!weekOpen;
     renderDayPanel();
@@ -2537,7 +2548,6 @@
       startH=Math.min(9, Math.floor(items[0].s/60));
       endH=Math.min(24, Math.max(20, Math.ceil(Math.max.apply(null, items.map(function(it){ return it.e; }))/60)));
     }
-    var px=TL_PX_PER_HOUR/60;
 
     // 重なりのかたまりごとにレーン（横の列）を割り当てる
     var cluster=[], clusterEnd=-1;
@@ -2559,25 +2569,26 @@
     flush();
 
     var tl=el("div","tl");
-    tl.style.height=((endH-startH)*TL_PX_PER_HOUR)+"px";
+    tl.style.setProperty("--hp", TL_PX_PER_HOUR+"px");   // 1時間の高さ。表示域に合わせて、あとで決める
+    tl.style.height="calc(var(--hp) * "+(endH-startH)+")";
     tl.dataset.startH=startH;
     // スマホ版と同じ: 0〜9時・12〜13時・18時以降に色を付ける
     [[0,9],[12,13],[18,24]].forEach(function(band){
       var s=Math.max(band[0], startH), e=Math.min(band[1], endH);
       if(e<=s) return;
       var off=el("div","tl-off");
-      off.style.top=((s-startH)*TL_PX_PER_HOUR)+"px";
-      off.style.height=((e-s)*TL_PX_PER_HOUR)+"px";
+      off.style.top="calc(var(--hp) * "+(s-startH)+")";
+      off.style.height="calc(var(--hp) * "+(e-s)+")";
       tl.appendChild(off);
     });
     for(var h=startH; h<=endH; h++){
       var line=el("div","tl-hour");
-      line.style.top=((h-startH)*TL_PX_PER_HOUR)+"px";
+      line.style.top="calc(var(--hp) * "+(h-startH)+")";
       line.appendChild(el("span",null,h+":00"));
       tl.appendChild(line);
       if(h<endH){
         var half=el("div","tl-half");
-        half.style.top=((h-startH)*TL_PX_PER_HOUR+TL_PX_PER_HOUR/2)+"px";
+        half.style.top="calc(var(--hp) * "+(h-startH+0.5)+")";
         tl.appendChild(half);
       }
     }
@@ -2588,8 +2599,8 @@
       var b=el("div","day-event tl-ev"+(ev.kind?" kind-"+ev.kind:"")+(color?" "+color:"")+(it.e-it.s<45?" short":""));
       b.dataset.start=ev.time;
       if(ev.endTime) b.dataset.end=ev.endTime;
-      b.style.top=((it.s-startH*60)*px)+"px";
-      b.style.height=Math.max(20, (it.e-it.s)*px-2)+"px";
+      b.style.top="calc(var(--hp) * "+((it.s-startH*60)/60)+")";
+      b.style.height="max(20px, calc(var(--hp) * "+((it.e-it.s)/60)+" - 2px))";
       b.style.left="calc("+(it.lane*100/it.lanes)+"% + 2px)";
       b.style.width="calc("+(100/it.lanes)+"% - 4px)";
       b.appendChild(el("div","day-time", ev.time));
@@ -2604,25 +2615,26 @@
       if(e.target.closest && e.target.closest(".tl-ev")) return;
       var y=e.clientY-tl.getBoundingClientRect().top;
       var zoom=parseFloat(getComputedStyle(document.documentElement).zoom)||1; // 表示サイズを変えているときは座標を戻す
-      var min=startH*60+Math.floor(y/zoom/px/30)*30;
+      var min=startH*60+Math.floor(y/zoom/((parseFloat(tl.dataset.hp)||TL_PX_PER_HOUR)/60)/30)*30;
       openDayModal(dStr, {slot:Math.max(startH*60, Math.min(endH*60-30, min))});
     });
-    list.appendChild(el("div","tl-hint","空いている時間をタップすると予定を登録、予定をタップすると変更できます"));
-    // 時間軸は枠の中でスクロール（週間カレンダが上に残るように）。今日は現在時刻、それ以外は最初の予定の位置を開く
+    // 時間軸は枠の中でスクロール。9時〜19時がスクロールなしで見えるよう、1時間の高さを枠に合わせる（19時以降はスクロール）。開いたときは9時から
     var box=el("div","tl-box");
     box.appendChild(tl);
     list.appendChild(box);
+    var hp, inner=box.clientHeight-18;
+    if(document.getElementById("dayPanel").classList.contains("day-fill") && inner>100) hp=Math.max(30, Math.min(72, Math.floor(inner/10)));
+    else hp=Math.max(40, Math.min(56, Math.floor((window.innerHeight*0.52-18)/10)));
+    tl.dataset.hp=hp; tl.style.setProperty("--hp", hp+"px");
     updateNowLine();
-    var now=new Date();
-    var focusMin=isToday ? now.getHours()*60+now.getMinutes()-60 : (items.length ? items[0].s-30 : startH*60);
-    box.scrollTop=Math.max(0, (focusMin-startH*60)*px);
+    box.scrollTop=Math.max(0, (9-startH)*hp);
   }
   function updateNowLine(){
     var tl=document.querySelector("#dayList .tl");
     var line=tl && tl.querySelector(".tl-now");
     if(!line) return;
     var now=new Date();
-    var y=(now.getHours()*60+now.getMinutes()-(+tl.dataset.startH)*60)*TL_PX_PER_HOUR/60;
+    var y=(now.getHours()*60+now.getMinutes()-(+tl.dataset.startH)*60)*(parseFloat(tl.dataset.hp)||TL_PX_PER_HOUR)/60;
     line.style.display=(y<0 || y>tl.clientHeight) ? "none" : "";
     line.style.top=y+"px";
   }
