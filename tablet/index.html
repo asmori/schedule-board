@@ -36,8 +36,9 @@
     --header-fg:var(--text);
     --tabbar-bg:rgba(4,9,18,0.96);
     --cell-grad:linear-gradient(155deg, rgba(30,55,90,0.5) 0%, rgba(var(--bg-mid-rgb),0.35) 100%);
-    --cell-sat:linear-gradient(155deg, rgba(60,140,255,0.26) 0%, rgba(var(--bg-mid-rgb),0.4) 100%);
-    --cell-sun:linear-gradient(155deg, rgba(255,90,120,0.24) 0%, rgba(var(--bg-mid-rgb),0.4) 100%);
+    --cell-sat:linear-gradient(155deg, rgba(var(--accent-rgb),0.2) 0%, rgba(var(--bg-mid-rgb),0.4) 100%);
+    --cell-sun:linear-gradient(155deg, rgba(255,90,120,0.22) 0%, rgba(var(--bg-mid-rgb),0.4) 100%);
+    --glow-period:2.4s;
     --sun-fg:#ff8fa3;
     --sat-fg:#7cc4ff;
     --grid-line:rgba(127,127,127,0.25);
@@ -136,7 +137,7 @@
   /* ---------- CALENDAR ---------- */
   #viewCal{gap:12px;}
   /* レイアウト1: 左のカレンダを広く、右を狭く（2.3 : 1 → 2.7 : 1 → 3.3 : 1） */
-  #calPanel{flex:3.3;}
+  #calPanel{flex:3;}
   #dayPanel{flex:1;min-width:240px;}
   /* 全展開: 右側を隠してカレンダを横いっぱいに */
   html.cal-full[data-layout="cal1"] #dayPanel{display:none;}
@@ -173,8 +174,8 @@
   .week-grid.big .wk-cell{min-height:0;padding:8px 10px;}
   .week-grid.big .wk-head{font-size:14px;margin-bottom:4px;}
   .week-grid.big .wk-head .d{font-size:18px;}
-  .week-grid.big .wk-ev .wk-tm{font-size:12.5px;}
-  .week-grid.big .wk-ev .wk-tx{font-size:14.5px;}
+  .week-grid.big .wk-ev .wk-tm{font-size:12px;}
+  .week-grid.big .wk-ev .wk-tx{font-size:13.5px;}
   .week-grid.big .mini-title{font-size:13px;}
   .week-grid.big .mini-grid{font-size:12px;line-height:1.7;}
   /* 見出しの右端のアイコンボタン（週間カレンダの展開など） */
@@ -188,7 +189,7 @@
   .cal-mode button.on{background:rgba(var(--accent-rgb),0.22);color:var(--cyan-soft);font-weight:600;}
   .cal-chip{font-size:11.5px;line-height:1.35;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     background:rgba(var(--accent-rgb),0.14);border-left:2px solid var(--cyan);}
-  .cal-chip.allday{background:rgba(138,125,255,0.22);border-left-color:var(--violet);}
+  .cal-chip.allday{background:rgba(255,180,84,0.14);border-left-color:var(--amber);}
   .cal-chip{flex-shrink:0;}
   /* 予定名の先頭の [..] を、タグのように見せる（PC版と同じ）。「🏷」で非表示にできる */
   .ev-tag{display:inline-block;border:1px solid currentColor;border-radius:8px;padding:0 6px 1px;margin-right:6px;font-size:0.82em;font-weight:700;line-height:1.25;white-space:nowrap;background:rgba(127,127,127,0.12);vertical-align:baseline;}
@@ -199,8 +200,7 @@
   .cal-chip .ch,.cal-chip .cb{display:inline;}
   #calGrid.hide-tags .cal-chip .et{display:none;}
   .cal-chip .ct{opacity:0.95;font-variant-numeric:tabular-nums;}
-  #calGrid:not(.hide-tags) .cal-chip.two .ch,#calGrid:not(.hide-tags) .cal-chip.two .cb{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  #calGrid:not(.hide-tags) .cal-chip.two{line-height:1.3;}
+  /* 1か月カレンダの予定は1行（時刻・タグ・内容）。1日に4件ほど見えるよう、高さを小さくする */
   .day-event .ev-tag,.dm-row .ev-tag{font-size:0.8em;}
   .day-event.kind-private,.dm-row.kind-private{border-left-color:#ff8ad0;background:rgba(255,138,208,0.22);color:#ffd2ee;}
   .day-event.kind-private .day-time,.dm-row.kind-private .t{color:inherit;}
@@ -243,39 +243,99 @@
   .sec-h{display:flex;align-items:center;gap:8px;margin:6px 2px 6px;min-height:32px;}
   .sec-h h2,.sec-h .ttl{margin:0;font-size:14.5px;font-weight:600;}
   .sec-h .sub{font-size:12px;color:var(--text-dim);}
-  /* カレンダ上部のバー: 左に「年月・流れる文字」、右にボタンを2段（上段=タグ・平日/土日・今日、下段=拡大縮小・全展開） */
-  #calPanel .cal-head{align-items:center;gap:10px;padding:8px 12px;}
-  .cal-head-left{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
-  .cal-head-nav{display:flex;align-items:center;gap:8px;min-width:0;}
-  .cal-head-nav .hbtn{height:38px;}
-  .cal-head-nav .hbtn:not(.icon){min-width:38px;padding:0 10px;}
-  .cal-head-nav .hbtn.icon{width:40px;}
-  .cal-head-nav h2{white-space:nowrap;}
-  .cal-head-left .panel-marquee{flex:none;width:100%;margin:0;}
-  .cal-head-actions{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0;}
-  .cal-act-row{display:flex;gap:6px;align-items:center;}
-  .cal-act-row .hbtn{height:36px;min-width:40px;padding:0 10px;font-size:14px;}
-  .cal-act-row .hbtn.icon{width:40px;padding:0;}
-  .cal-act-row .cal-mode button{height:34px;}
-  .cal-act-row .zoom-grp .rm-btn{height:30px;min-width:34px;font-size:15px;}
+  /* カレンダ上部のバー: PC版と同じく縦幅を最小に（1段）。左に「年月・流れる文字」、右に ボタン（タグ・平日/土日・今日 → 拡大縮小・全展開） */
+  #calPanel .cal-head{align-items:center;gap:8px;padding:4px 10px;flex-wrap:nowrap;}
+  .cal-head-left{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:8px;}
+  .cal-head-nav{display:flex;align-items:center;gap:3px;flex:0 0 auto;}
+  .cal-head-nav .hbtn{height:32px;min-width:32px;padding:0 6px;}
+  .cal-head-nav .hbtn.icon{width:34px;}
+  .cal-head-nav h2{white-space:nowrap;font-size:15px;margin:0 2px;}
+  .cal-head-left .panel-marquee{flex:1 1 0;min-width:40px;width:auto;margin:0;}
+  .cal-head-actions{display:flex;flex-direction:row;gap:6px;align-items:center;flex:0 0 auto;}
+  .cal-act-row{display:flex;gap:4px;align-items:center;}
+  .cal-act-row .hbtn{height:32px;min-width:34px;padding:0 8px;font-size:13px;}
+  .cal-act-row .hbtn.icon{width:34px;padding:0;}
+  .cal-act-row .cal-mode{border-radius:8px;}
+  .cal-act-row .cal-mode button{height:30px;font-size:12px;padding:0 8px;}
+  .cal-act-row .zoom-grp .rm-btn{height:28px;min-width:30px;font-size:14px;}
+  /* 1か月カレンダ: 余白と文字を詰める */
+  .cal-body{padding:4px 6px 6px;}
+  .cal-dow-row{gap:3px;margin-bottom:2px;}
+  .cal-dow{font-size:12px;padding:0;}
+  .cal-grid{gap:3px;}
+  .cal-cell{padding:2px;gap:1px;border-radius:6px;}
+  .cal-date{font-size:12px;line-height:1.15;}
+  #calGrid .cal-chip{width:117.6%;transform:scaleX(0.85);transform-origin:left center;font-size:11.5px;line-height:1.3;padding:0 3px;}
+  #calGrid .cal-chip .et{display:none;}
+  .cal-more{font-size:10.5px;line-height:1.2;}
+  /* 予定の色: PC版（.cal-chip.sched-*）と同じ */
+  .cal-chip.sched-red{border-left-color:#ff4d6d !important;background:rgba(255,77,109,0.22) !important;color:#ff9aa6;text-shadow:0 0 4px rgba(255,77,109,0.7),0 0 9px rgba(255,77,109,0.35);}
+  .cal-chip.sched-orange{border-left-color:#ff9f43 !important;background:rgba(255,159,67,0.22) !important;color:#ffcc9e;}
+  .cal-chip.sched-cyan{border-left-color:#22d3ee !important;background:rgba(34,211,238,0.22) !important;color:#a6f0fa;}
+  .cal-chip.sched-yellow{border-left-color:#ffd84d !important;background:rgba(255,216,77,0.22) !important;color:#fff0b3;}
+  .cal-chip.sched-green{border-left-color:#4cd964 !important;background:rgba(76,217,100,0.22) !important;color:#b0f0bf;}
+  .cal-chip.sched-purple{border-left-color:#a78bfa !important;background:rgba(167,139,250,0.22) !important;color:#d8ccff;}
+  .cal-chip.sched-darkgray{border-left-color:#5a6168 !important;background:rgba(90,97,104,0.3) !important;color:#c4c9ce;}
+  html[data-theme="accessibility"] .cal-chip,html[data-theme="minimal"] .cal-chip{text-shadow:none;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) #calGrid .cal-chip .ct{color:var(--cyan-soft);opacity:1;}
+  /* 今日はゆっくり発光、選んだ日は青く点滅発光（PC版と同じ。設定で「予定の発光」を切ると止まる） */
+  @keyframes todayGlow{
+    0%,100%{box-shadow:0 0 5px rgba(var(--accent-rgb),0.28), inset 0 0 5px rgba(var(--accent-rgb),0.08);}
+    50%{box-shadow:0 0 13px rgba(var(--accent-rgb),0.6), inset 0 0 9px rgba(var(--accent-rgb),0.2);}
+  }
+  @keyframes selBlink{
+    0%,100%{border-color:rgba(77,163,255,0.55);box-shadow:0 0 0 1px rgba(77,163,255,0.3),0 0 3px rgba(77,163,255,0.25);}
+    50%{border-color:#4da3ff;box-shadow:0 0 0 1.5px rgba(77,163,255,0.9),0 0 11px 2px rgba(77,163,255,0.7);}
+  }
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]):not(.no-glow) .cal-cell.today{animation:todayGlow var(--glow-period) ease-in-out infinite;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .cal-cell.selected{border-color:#4da3ff;box-shadow:0 0 0 1px rgba(77,163,255,0.5),0 0 8px rgba(77,163,255,0.5);}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]):not(.no-glow) .cal-cell.selected{animation:selBlink var(--glow-period) ease-in-out infinite;}
+  @media (prefers-reduced-motion: reduce){ .cal-cell.today,.cal-cell.selected{animation:none !important;} }
   /* 右側の見出し: 1行に収め（折り返さない）、件数は見出しの下に横書きで出す */
   #dayHead{flex-wrap:wrap;row-gap:0;}
   #dayTitle{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;}
   #dayHead .fold-btn{margin-left:0;}
   #daySub{order:5;flex:0 0 100%;white-space:nowrap;line-height:1.3;}
   #daySub:empty{display:none;}
-  /* 右側が「週間カレンダ」表示（レイアウト1）のときは、時間軸・期限のタスク・NEXTの帯を出さず、週間カレンダを縦いっぱいに広げる */
-  @media (orientation: landscape){
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open .day-scroll{display:flex;flex-direction:column;overflow:hidden;}
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open .next-row,
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #dayList,
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #dueHead,
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #dueTasks{display:none !important;}
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #weekSec{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;}
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #weekSec .sec-h{flex-shrink:0;}
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #weekGrid{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));}
-  html[data-layout="cal1"]:not(.compact) #dayPanel.week-open #weekGrid .wk-cell{min-height:0;}
-  }
+  #dayHead{margin:2px 2px 3px;min-height:30px;}
+  /* 右側が「週間カレンダ」表示（レイアウト1・横画面）のとき: 見出しは「週間カレンダ XX/XX ～ XX/XX」の1つだけにし、時間軸・期限のタスク・NEXTの帯は出さず、週間カレンダを縦いっぱいに広げる */
+  #dayPanel.week-only .day-scroll{display:flex;flex-direction:column;overflow:hidden;padding:4px 8px 8px;}
+  #dayPanel.week-only #dayHead{flex:none;}
+  #dayPanel.week-only .next-row,#dayPanel.week-only #dayList,#dayPanel.week-only #dueHead,#dayPanel.week-only #dueTasks,#dayPanel.week-only #weekSec .sec-h{display:none !important;}
+  #dayPanel.week-only #weekSec{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0;}
+  #dayPanel.week-only #weekGrid{flex:1;min-height:0;gap:4px;grid-template-rows:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,0.85fr);}  /* 土・ミニカレンダの行は低く、月〜金の行を縦に伸ばす */
+  #dayPanel.week-only #weekGrid .wk-cell{padding:3px 5px;}
+  #dayPanel.week-only #weekGrid .wk-head{margin-bottom:0;}
+  #dayPanel.week-only #weekGrid .wk-cell{min-height:0;}
+  /* 「X/X の予定」（1日の時間軸）表示のとき: 「NEXT」の帯は出さず（共通）、横画面では予定の表示域を縦に伸ばす（期限のタスクは下に小さく） */
+  #dayPanel .next-row{display:none !important;}
+  #dayPanel.day-fill .day-scroll{display:flex;flex-direction:column;overflow:hidden;padding:4px 8px 8px;}
+  #dayPanel.day-fill #dayHead,#dayPanel.day-fill #dueHead{flex:none;}
+  #dayPanel.day-fill #dayList{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
+  #dayPanel.day-fill #dayList .tl-allday,#dayPanel.day-fill #dayList .tl-hint{flex:none;}
+  #dayPanel.day-fill #dayList .tl-box{flex:1 1 0;min-height:120px;max-height:none;}
+  #dayPanel.day-fill #dueHead{margin-top:6px !important;}
+  #dayPanel.day-fill #dueTasks{flex:0 1 auto;max-height:24%;overflow-y:auto;}
+  /* 「X/X の予定」の色: PC版（.day-ev / dc-*）と同じ。終日の帯は橙。終了時刻は出さない */
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev{--evb:#2FE4FF;--evbg:rgba(47,228,255,0.14);--evfg:#E4F6FF;border-left-color:var(--evb) !important;background:var(--evbg) !important;color:var(--evfg) !important;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev .day-time,html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev .day-title{color:inherit !important;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev .day-time{opacity:0.8;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-red{--evb:#FF4D6D;--evbg:rgba(255,77,109,0.16);--evfg:#FF8A97;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-orange{--evb:#FF9F43;--evbg:rgba(255,159,67,0.16);--evfg:#FFC08A;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-cyan{--evb:#22D3EE;--evbg:rgba(34,211,238,0.16);--evfg:#8FE8F5;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-yellow{--evb:#FFD84D;--evbg:rgba(255,216,77,0.16);--evfg:#FFE79E;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-green{--evb:#4CD964;--evbg:rgba(76,217,100,0.16);--evfg:#9AE8AC;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-purple{--evb:#A78BFA;--evbg:rgba(167,139,250,0.16);--evfg:#C9B8FF;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.sched-darkgray{--evb:#5A6168;--evbg:rgba(90,97,104,0.22);--evfg:#AEB4BB;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.kind-work{--evb:#3DFFC0;--evbg:rgba(61,255,192,0.14);--evfg:#FFFFFF;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.kind-reservation{--evb:#FFA94D;--evbg:rgba(255,169,77,0.14);--evfg:#FFD9B0;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.kind-private{--evb:#FF8AD0;--evbg:rgba(255,138,208,0.14);--evfg:#FFC9E8;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.event-next{--evb:#FFD84D;--evbg:rgba(255,216,77,0.27);--evfg:#FFF3B8;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl .day-event.tl-ev.event-ongoing{--evb:#FF4D6D;--evbg:rgba(255,77,109,0.33);--evfg:#FFFFFF;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl-allday .day-event.allday{border-left-color:#FFB454 !important;background:rgba(255,180,84,0.14) !important;color:#FFD9A8 !important;}
+  html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl-allday .day-event.allday .day-time,html:not([data-theme="accessibility"]):not([data-theme="minimal"]) .tl-allday .day-event.allday .day-title{color:inherit !important;}
+  .tl-allday{gap:3px;margin-bottom:4px;}
+  .tl-allday .day-event{padding:2px 8px;border-radius:5px;}
   .week-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
   .wk-cell{background:var(--cell-grad);border:1px solid var(--border);border-radius:8px;
     padding:4px 6px;min-height:58px;min-width:0;cursor:pointer;overflow:hidden;}
@@ -287,9 +347,10 @@
   .wk-cell.sun .wk-head,.wk-cell.kyu .wk-head,.wk-cell.jph .wk-head{color:var(--sun-fg);}
   .wk-cell.sat .wk-head{color:var(--sat-fg);}
   /* 週間カレンダの予定は2段: 上段=時間（開始-終了。終日は「終日」）、下段=内容（タグ付き） */
-  .wk-ev{display:block;margin-top:3px;padding-left:5px;border-left:3px solid var(--cyan);overflow:hidden;min-width:0;}
-  .wk-ev .wk-tm{display:block;font-size:11.5px;line-height:1.3;color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .wk-ev .wk-tx{display:block;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .wk-ev{display:block;margin-top:2px;padding-left:5px;border-left:3px solid var(--cyan);overflow:hidden;min-width:0;}
+  .wk-ev .wk-tm{display:block;font-size:11px;line-height:1.3;color:var(--text-dim);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;}
+  .wk-ev .wk-tm .ev-tag{margin:0 0 0 5px;color:var(--text);font-size:10.5px;}
+  .wk-ev .wk-tx{display:block;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .wk-more{font-size:10.5px;color:var(--text-dim);}
   .wk-mini{cursor:default;}
   .mini-title{font-size:11px;font-weight:600;text-align:center;margin-bottom:2px;}
@@ -736,7 +797,7 @@
   /* ---------- PORTRAIT ---------- */
   @media (orientation: portrait){
     #viewCal{flex-direction:column;}
-    #calPanel{flex:1.25;}
+    #calPanel{flex:1.7;}
     #dayPanel{flex:1;}
     .brand p{display:none;}
   }
@@ -2332,10 +2393,17 @@
   }
 
   // 右側パネル: 1日の予定(時間軸) → この日が期限のタスク（週間カレンダは展開したときだけ、予定の上に出す）
+  // 右側を縦に広く使うとき（レイアウト1・コンパクトでない・横画面）
+  function wideRightPanel(){
+    return currentLayout==="cal1" && !document.documentElement.classList.contains("compact") && window.matchMedia("(orientation: landscape)").matches;
+  }
   function renderDayPanel(){
     try{ sessionStorage.setItem(LS_PREFIX+"selectedDay", JSON.stringify({day:selectedDayStr, on:todayStr()})); }catch(e){}
     document.getElementById("weekSec").hidden=!weekOpen;
-    document.getElementById("dayPanel").classList.toggle("week-open", weekOpen); // 週間カレンダ表示のときは、時間軸などを隠して週間カレンダを広げる（CSS）
+    var wideR=wideRightPanel();
+    document.getElementById("dayPanel").classList.toggle("week-open", weekOpen);
+    document.getElementById("dayPanel").classList.toggle("week-only", wideR && weekOpen);  // 週間カレンダ表示: 見出しを1つにして、週間カレンダを縦に広げる（CSS）
+    document.getElementById("dayPanel").classList.toggle("day-fill", wideR && !weekOpen);  // 1日の予定表示: 予定の表示域を縦に伸ばす（CSS）
     document.getElementById("weekToggle").classList.toggle("on", weekOpen);
     document.getElementById("weekToggle").title=weekOpen ? "週間カレンダを閉じる" : "週間カレンダを展開";
     renderWeek(document.getElementById("weekGrid"), false);
@@ -2347,6 +2415,10 @@
     clearChildren(list);
     var evs=eventsByDate[tlDay]||[];
     document.getElementById("daySub").textContent=evs.length ? evs.length+"件" : "";
+    if(wideR && weekOpen){ // 「週間カレンダ XX/XX ～ XX/XX」を、いちばん上の見出しにする
+      document.getElementById("dayTitle").textContent="📅 週間カレンダ "+document.getElementById("weekSub").textContent;
+      document.getElementById("daySub").textContent="";
+    }
 
     if(!store.schedule){
       list.appendChild(el("div","empty","スケジュールが未読込です。\n右上の ⚙ 設定 →「データ」から schedule.mw を読み込んでください。"));
@@ -2380,10 +2452,10 @@
     var sel=new Date(selectedDayStr+"T00:00:00");
     var start=new Date(sel); start.setDate(sel.getDate()-sel.getDay());
     var end=new Date(start); end.setDate(start.getDate()+6);
-    if(!big) document.getElementById("weekSub").textContent=(start.getMonth()+1)+"/"+start.getDate()+" 〜 "+(end.getMonth()+1)+"/"+end.getDate();
+    if(!big) document.getElementById("weekSub").textContent=(start.getMonth()+1)+"/"+start.getDate()+" ～ "+(end.getMonth()+1)+"/"+end.getDate();
     var todayS=todayStr();
     // 高さが決まっている週間カレンダ（レイアウト3の大きな週間カレンダ・右側の週間カレンダ表示）は、マスの高さに入るだけ予定を出す（測って「+N件」にする）。そうでないときは3件まで
-    var constrained=big || (weekOpen && currentLayout==="cal1" && !document.documentElement.classList.contains("compact") && window.matchMedia("(orientation: landscape)").matches);
+    var constrained=big || (weekOpen && wideRightPanel());
     var maxEv=3;
     WEEK_CELL_ORDER.forEach(function(offset){
       var d=new Date(start); d.setDate(start.getDate()+offset);
@@ -2401,10 +2473,11 @@
         var row=el("div","wk-ev");
         var c=COLOR_HEX[scheduleEventColorClass(ev.title).replace("sched-","")];
         row.style.borderLeftColor=(ev.kind==="private") ? "#ff8ad0" : (c || (ev.allDay ? "var(--violet)" : "var(--cyan)"));
-        row.appendChild(el("span","wk-tm", ev.allDay ? "終日" : (ev.time+(ev.endTime?"-"+ev.endTime:""))));   // 上段: 時間
-        var tx=el("span","wk-tx");                                                                           // 下段: 内容（タグ付き）
-        fillTitleWithTag(tx, "", ev.title, false);
-        row.appendChild(tx);
+        var tmRow=el("span","wk-tm", ev.allDay ? "終日" : (ev.time+(ev.endTime?"-"+ev.endTime:"")));         // 上段: 時間（開始-終了）と、その右横にタグ
+        var restT=String(ev.title||""), mt;
+        while((mt=restT.match(/^\[([^\]]+)\]\s*/))){ tmRow.appendChild(el("span","ev-tag",mt[1])); restT=restT.slice(mt[0].length); }
+        row.appendChild(tmRow);
+        row.appendChild(el("span","wk-tx",restT));                                                          // 下段: 内容だけ
         cell.appendChild(row);
       });
       if(evs.length>limit) cell.appendChild(el("div","wk-more","+"+(evs.length-limit)+"件"));
@@ -2519,7 +2592,7 @@
       b.style.height=Math.max(20, (it.e-it.s)*px-2)+"px";
       b.style.left="calc("+(it.lane*100/it.lanes)+"% + 2px)";
       b.style.width="calc("+(100/it.lanes)+"% - 4px)";
-      b.appendChild(el("div","day-time", ev.time+"–"+(ev.endTime||"")));
+      b.appendChild(el("div","day-time", ev.time));
       var tdt=el("div","day-title"); fillTitleWithTag(tdt, "", ev.title, false); b.appendChild(tdt);
       b.addEventListener("click", function(e){ e.stopPropagation(); openDayModal(dStr, {edit:ev}); });
       tl.appendChild(b);
@@ -2556,6 +2629,7 @@
 
   // PC版と同じ判定: 開始20分前=緑(upcoming) > 次の予定=黄(next) > 時間中=赤(ongoing) > 終了=淡色(done)
   var glowOn=lsGet(LS_PREFIX+"glow")!=="0"; // 設定の「予定の発光」
+  document.documentElement.classList.toggle("no-glow", !glowOn);
   function updateTodayListRowStates(){
     var rows=document.querySelectorAll("#dayList .day-event");
     var isToday=glowOn && (timelineDay()===todayStr());
@@ -4211,6 +4285,7 @@
   }
   document.getElementById("glowSwitch").addEventListener("click", function(){
     glowOn=!glowOn;
+    document.documentElement.classList.toggle("no-glow", !glowOn);
     lsSet(LS_PREFIX+"glow", glowOn?"1":"0");
     renderSwitches();
     updateTodayListRowStates();
