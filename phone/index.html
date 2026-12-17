@@ -355,21 +355,34 @@
     border-radius:8px;outline:none;color:var(--text);font-family:inherit;font-size:16px;line-height:1.55;color-scheme:var(--scheme);}
   .snote textarea:focus{border-color:var(--cyan);}
   .snote textarea::placeholder{color:var(--text-dim);opacity:0.8;}
-  .snote-dl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-dim);}
-  .snote-dl input[type=date]{flex:1 1 130px;}
-  .snote-dl .dl-clear{flex:0 0 auto;height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--border);background:rgba(var(--accent-rgb),0.08);color:var(--text);font-size:14px;cursor:pointer;}
-  .snote-dl .dl-clear:disabled{opacity:0.35;}
-  .deadline-tag{flex:0 0 auto;min-width:0;font-size:12.5px;padding:2px 8px;border-radius:10px;border:1px solid transparent;}
+  /* 付箋の下段は1段（折り返さない）: 「期限」+日付+（超過/間近タグ）+現在の色の丸（右端）。丸を押すと色の一覧が開く */
+  .snote-dl{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;font-size:14px;color:var(--text-dim);min-width:0;}
+  .snote-dl>.dl-label{flex:0 0 auto;}
+  .snote-dl input[type=date]{flex:1 1 0;min-width:0;height:40px;padding:0 8px;}
+  .snote-dl .dl-clear{flex:0 0 auto;width:36px;height:40px;padding:0;border-radius:8px;border:1px solid var(--border);background:rgba(var(--accent-rgb),0.08);color:var(--text);font-size:14px;cursor:pointer;}
+  .snote-dl .dl-clear:disabled{display:none;}
+  .deadline-tag{flex:0 0 auto;white-space:nowrap;min-width:0;font-size:12px;padding:2px 7px;border-radius:10px;border:1px solid transparent;}
   .deadline-tag:empty{display:none;}
   .deadline-tag.soon{color:var(--amber);border-color:rgba(255,180,84,0.55);background:rgba(255,180,84,0.12);}
   .deadline-tag.over{color:var(--danger);border-color:rgba(255,77,109,0.55);background:rgba(255,77,109,0.12);font-weight:600;}
-  .color-dots{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding:0 4px;}
-  .color-dot{width:36px;height:36px;border-radius:50%;padding:0;cursor:pointer;border:2px solid rgba(127,127,127,0.45);opacity:0.6;background:var(--cyan);}
-  .color-dot[data-c="violet"]{background:var(--violet);}
-  .color-dot[data-c="amber"]{background:var(--amber);}
-  .color-dot[data-c="mint"]{background:var(--mint);}
-  .color-dot[data-c="red"]{background:var(--danger);}
-  .color-dot.active{opacity:1;border-color:var(--text);box-shadow:0 0 0 2px var(--panel-solid),0 0 8px rgba(127,127,127,0.6);}
+  .note-color-btn{flex:0 0 auto;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:none;border-radius:50%;cursor:pointer;}
+  .note-color-btn:active{background:rgba(var(--accent-rgb),0.18);}
+  .ncd{display:inline-block;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,0.45);box-shadow:0 0 0 1px rgba(0,0,0,0.3);background:var(--cyan);}
+  .ncd[data-c="violet"]{background:var(--violet);}
+  .ncd[data-c="amber"]{background:var(--amber);}
+  .ncd[data-c="mint"]{background:var(--mint);}
+  .ncd[data-c="red"]{background:var(--danger);}
+  @media (max-width:359px){   /* 狭い画面: 「期限」の字を省き、日付の文字を少し小さくして、1段に収める */
+    .snote-dl>.dl-label{display:none;}
+    .snote-dl input[type=date]{font-size:13px;padding:0 4px;}
+    .snote-dl{gap:4px;}
+  }
+  /* 色の一覧（body 直下に出す。付箋やスクロール領域の overflow に切られない） */
+  .note-palette{position:fixed;z-index:900;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--panel-solid);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+  .note-palette button{display:flex;align-items:center;gap:12px;min-height:46px;min-width:150px;padding:4px 14px 4px 10px;background:transparent;border:2px solid transparent;border-radius:10px;color:var(--text);font-family:inherit;font-size:16px;cursor:pointer;text-align:left;white-space:nowrap;}
+  .note-palette button:active{background:rgba(var(--accent-rgb),0.18);}
+  .note-palette button.sel{border-color:var(--cyan);}
+  .note-palette .ncd{width:26px;height:26px;flex:0 0 auto;}
   /* 期限超過の付箋: その付箋の色で外枠を点滅発光。本日期限は少し発光（点滅しない） */
   @keyframes dueBlinkNote{
     0%,100%{box-shadow:0 0 0 1px rgba(var(--glow-rgb),0.3),0 0 3px rgba(var(--glow-rgb),0.2);}
@@ -3230,6 +3243,42 @@
     notes.forEach(function(n){ list.appendChild(renderNote(n)); });
     list.scrollTop=keepTop;
   }
+  // 付箋の色の一覧: 丸を押すと開く。選ぶ / 外をタップ / Esc で閉じる。body 直下に出し、画面の端では内側へ寄せる
+  var NOTE_COLOR_LABEL={cyan:"シアン", violet:"紫", amber:"橙", mint:"緑", red:"赤"};
+  var notePalette=null;
+  function closeNotePalette(refocus){
+    if(!notePalette) return;
+    var p=notePalette; notePalette=null;
+    document.removeEventListener("pointerdown", p._out, true); document.removeEventListener("keydown", p._key, true);
+    window.removeEventListener("resize", p._close); window.removeEventListener("scroll", p._close, true);
+    if(p.parentNode) p.parentNode.removeChild(p);
+    if(refocus && p._anchor && document.body.contains(p._anchor)) p._anchor.focus();
+  }
+  function openNotePalette(anchor, cur, onPick){
+    if(notePalette && notePalette._anchor===anchor){ closeNotePalette(true); return; }
+    closeNotePalette(false);
+    var p=el("div","note-palette"); p.setAttribute("role","menu"); p._anchor=anchor;
+    NOTE_COLORS_PICK.forEach(function(c){
+      var b=el("button",c===cur?"sel":""); b.type="button"; b.setAttribute("role","menuitemradio"); b.setAttribute("aria-checked", c===cur?"true":"false"); b.dataset.c=c;
+      var d=el("span","ncd"); d.dataset.c=c; b.appendChild(d);
+      b.appendChild(document.createTextNode(NOTE_COLOR_LABEL[c]||c));
+      b.addEventListener("click", function(e){ e.stopPropagation(); closeNotePalette(true); onPick(c); });
+      p.appendChild(b);
+    });
+    document.body.appendChild(p);
+    var ar=anchor.getBoundingClientRect(), pw=p.offsetWidth, ph=p.offsetHeight, vw=window.innerWidth, vh=window.innerHeight;
+    var left=ar.right-pw, top=ar.bottom+4;                          // 丸の右端にそろえて左向きに開く（右端の付箋でも切れない）
+    if(left+pw>vw-4) left=vw-pw-4;
+    if(left<4) left=4;
+    if(top+ph>vh-4) top=Math.max(4, ar.top-ph-4);                   // 下に入らないときは上に開く
+    p.style.left=left+"px"; p.style.top=top+"px";
+    p._out=function(e){ if(!p.contains(e.target) && !anchor.contains(e.target)) closeNotePalette(false); };
+    p._key=function(e){ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); closeNotePalette(true); } };
+    p._close=function(){ closeNotePalette(false); };
+    document.addEventListener("pointerdown", p._out, true); document.addEventListener("keydown", p._key, true);
+    window.addEventListener("resize", p._close); window.addEventListener("scroll", p._close, true);
+    notePalette=p;
+  }
   function renderNote(n){
     var card=el("div","snote");
     card.dataset.color=n.color||"cyan";
@@ -3246,25 +3295,21 @@
     card.appendChild(ta);
 
     var dl=el("div","snote-dl");
-    dl.appendChild(el("span",null,"期限"));
+    dl.appendChild(el("span","dl-label","期限"));
     var dlInput=el("input"); dlInput.type="date"; dlInput.value=n.deadline||"";
-    var dlClear=el("button","dl-clear","なし"); dlClear.type="button"; dlClear.title="期限を消す";
+    var dlClear=el("button","dl-clear","✕"); dlClear.type="button"; dlClear.title="期限を消す"; dlClear.setAttribute("aria-label","期限を消す");
     var dlTag=el("span","deadline-tag");
-    dl.appendChild(dlInput); dl.appendChild(dlClear); dl.appendChild(dlTag);
+    var colorBtn=el("button","note-color-btn"); colorBtn.type="button"; colorBtn.title="色を選ぶ"; colorBtn.setAttribute("aria-label","色を選ぶ"); colorBtn.setAttribute("aria-haspopup","menu");
+    var colorDot=el("span","ncd"); colorDot.dataset.c=n.color||"cyan"; colorBtn.appendChild(colorDot);
+    colorBtn.addEventListener("click", function(){
+      openNotePalette(colorBtn, n.color||"cyan", function(c){
+        n.color=c; card.dataset.color=c; colorDot.dataset.c=c;
+        saveNotes();                      // 色の変更も、これまでと同じ保存処理（Drive同期の対象）
+      });
+    });
+    dl.appendChild(dlInput); dl.appendChild(dlClear); dl.appendChild(dlTag); dl.appendChild(colorBtn);
     card.appendChild(dl);
 
-    var dots=el("div","color-dots");
-    NOTE_COLORS_PICK.forEach(function(c){
-      var d=el("button","color-dot"+(c===(n.color||"cyan")?" active":""));
-      d.type="button"; d.dataset.c=c; d.title=c; d.setAttribute("aria-label","色: "+c);
-      d.addEventListener("click", function(){
-        n.color=c; card.dataset.color=c;
-        dots.querySelectorAll(".color-dot").forEach(function(x){ x.classList.toggle("active", x===d); });
-        saveNotes();
-      });
-      dots.appendChild(d);
-    });
-    card.appendChild(dots);
 
     function refreshDeadline(){
       var st=deadlineStatus(n.deadline);
