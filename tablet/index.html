@@ -20,6 +20,8 @@
     --amber:#ffb454;
     --mint:#3dffc0;
     --danger:#ff4d6d;
+    --tag-red:#ff6b81;
+    --tag-green:#4ade80;
     --text:#e4f6ff;
     --text-dim:#89aec4;
     --accent-rgb:47,228,255;
@@ -461,6 +463,8 @@
   .kbadge.due.overdue{color:#ffc2cd;border-color:rgba(255,77,109,0.5);background:rgba(255,77,109,0.12);}
   .kbadge.due.soon{color:var(--amber);border-color:rgba(255,180,84,0.5);background:rgba(255,180,84,0.1);}
   .kbadge.tag-cyan{color:var(--cyan-soft);border-color:rgba(var(--accent-rgb),0.4);}
+  .kbadge.tag-red{color:#ff6b81;border-color:rgba(255,77,109,0.45);}
+  .kbadge.tag-green{color:#4ade80;border-color:rgba(74,222,128,0.45);}
   .kbadge.tag-violet{color:var(--violet);border-color:rgba(138,125,255,0.4);}
   .kbadge.tag-amber{color:var(--amber);border-color:rgba(255,180,84,0.4);}
   .kbadge.tag-mint{color:var(--mint);border-color:rgba(61,255,192,0.4);}
@@ -474,9 +478,9 @@
   .kcard-foot .foot-badges{margin-left:auto;display:flex;gap:4px;align-items:center;flex-shrink:0;}
   .kbadge.planned{color:#3DFFC0;border-color:rgba(61,255,192,0.55);background:rgba(61,255,192,0.10);}
   /* 担当者: 書記=紫、AI自動=赤、それ以外の文言=灰色（通常のタグと同じ） */
-  .kbadge.assignee.as-scribe{color:#c4b5ff;border-color:rgba(167,139,250,0.7);background:rgba(167,139,250,0.18);}
+  .kbadge.assignee.as-scribe{color:#4ade80;border-color:rgba(74,222,128,0.7);background:rgba(74,222,128,0.16);}
   .kbadge.assignee.as-ai{color:#ff8a97;border-color:rgba(255,77,109,0.7);background:rgba(255,77,109,0.16);}
-  html[data-theme="accessibility"] .kbadge.assignee.as-scribe,html[data-theme="minimal"] .kbadge.assignee.as-scribe{color:#4f35b8;background:rgba(167,139,250,0.2);}
+  html[data-theme="accessibility"] .kbadge.assignee.as-scribe,html[data-theme="minimal"] .kbadge.assignee.as-scribe{color:#117a37;background:rgba(74,222,128,0.2);}
   html[data-theme="accessibility"] .kbadge.assignee.as-ai,html[data-theme="minimal"] .kbadge.assignee.as-ai{color:#a3122a;background:rgba(200,16,46,0.1);}
   html[data-theme="accessibility"] .kbadge.planned,html[data-theme="minimal"] .kbadge.planned{color:#0a6b3a;font-weight:700;border-color:rgba(10,107,58,0.55);background:rgba(10,107,58,0.1);}
 
@@ -876,6 +880,8 @@
   html[data-theme="accessibility"] .stat.warn,html[data-theme="minimal"] .stat.warn,
   html[data-theme="accessibility"] .kbadge.due.overdue,html[data-theme="minimal"] .kbadge.due.overdue{color:#a3122a;font-weight:700;border-color:rgba(200,16,46,0.55);background:rgba(200,16,46,0.1);}
   html[data-theme="accessibility"] .kbadge.due.soon,html[data-theme="minimal"] .kbadge.due.soon{color:#8a4b00;font-weight:700;border-color:rgba(184,92,0,0.55);background:rgba(255,159,67,0.16);}
+  html[data-theme="accessibility"] .kbadge.tag-red,html[data-theme="minimal"] .kbadge.tag-red{color:#c0152f;}
+  html[data-theme="accessibility"] .kbadge.tag-green,html[data-theme="minimal"] .kbadge.tag-green{color:#117a37;}
   html[data-theme="accessibility"] .kbadge.tag-amber,html[data-theme="minimal"] .kbadge.tag-amber{color:#8a4b00;}
   html[data-theme="accessibility"] .kbadge.tag-mint,html[data-theme="minimal"] .kbadge.tag-mint{color:#0a6b3a;}
   html[data-theme="accessibility"] .kbadge.workload,html[data-theme="minimal"] .kbadge.workload{color:#a3122a;}
@@ -1255,6 +1261,7 @@
         <div class="field"><label>優先度</label><select id="tf-priority"><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select></div>
         <div class="field"><label>ワークロード</label><select id="tf-workload"><option value="Normal">Normal</option><option value="Hard">Hard</option><option value="Extreme">Extreme</option></select></div>
       </div>
+      <div class="field"><label title="taskList.md の assignee。書記・AI自動 などを選ぶか、自由に入力できます。空欄は、担当の表示なし（本人担当）">担当（assignee）</label><input type="text" id="tf-assignee" list="tf-assignee-list" placeholder="空欄＝表示なし" autocomplete="off"><datalist id="tf-assignee-list"><option value="書記"></option><option value="AI自動"></option></datalist></div>
       <div class="field-row">
         <div class="field"><label>開始日</label><input type="date" id="tf-start"></div>
         <div class="field"><label>期限</label><input type="date" id="tf-due"></div>
@@ -3263,7 +3270,9 @@
     if(at<0) at=(last<0?tasks.length:last+1);
     tasks.splice(at,0,t);
   }
+  var TAG_COLOR_FIXED={ "営業":"red", "課長会":"cyan", "書記":"green" };   // 色を固定したいタグは、ここに足す（red / green / cyan / violet / amber / mint）
   function tagColor(tag){
+    if(TAG_COLOR_FIXED.hasOwnProperty(tag)) return TAG_COLOR_FIXED[tag];
     var h=0; for(var i=0;i<tag.length;i++){ h=(h*31+tag.charCodeAt(i))|0; }
     return NOTE_COLORS[Math.abs(h)%NOTE_COLORS.length];
   }
@@ -3450,6 +3459,7 @@
     });
     document.getElementById("tf-priority").value=t.priority||"medium";
     document.getElementById("tf-workload").value=t.workload||"Normal";
+    document.getElementById("tf-assignee").value=t.assignee||"";
     document.getElementById("tf-start").value=t.start||"";
     document.getElementById("tf-due").value=t.due||"";
     document.getElementById("tf-tags").value=(t.tags||[]).join(", ");
@@ -3496,11 +3506,13 @@
     d.column=document.getElementById("tf-column").value;
     d.priority=document.getElementById("tf-priority").value;
     d.workload=document.getElementById("tf-workload").value;
+    var asg=document.getElementById("tf-assignee").value.replace(/[\r\n]+/g," ").trim();
+    if(asg) d.assignee=asg; else delete d.assignee;      // 空欄なら、assignee 行を出さない（本人担当）
     d.start=document.getElementById("tf-start").value;
     d.due=document.getElementById("tf-due").value;
     d.tags=document.getElementById("tf-tags").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
     d.description=document.getElementById("tf-desc").value;
-    // assignee / completed は画面で編集しないが、draftTask（cloneTask）が持っているので、そのまま保存される
+    // completed は画面で編集しないが、draftTask（cloneTask）が持っているので、そのまま保存される
     if(isNewTask){
       if(d.column==="Done" && !d.completed) d.completed=todayStr();
       tasks.push(d); placeTaskByDue(d);
@@ -3641,7 +3653,7 @@
   function rmGroupDone(g){ return !!g.groupName && g.items.length>0 && g.items.every(function(it){ return !!it.status; }); }
   function rmGroupFolded(f,g){ var v=f.g[rmGroupKey(g)]; if(v!==undefined) return !!v; return !!f.ad && rmGroupDone(g); }
   function rmMonthFolded(f,mk){ var v=f.m[mk]; if(v!==undefined) return !!v; return !!f.ap && mk<todayStr().slice(0,7); }
-  function rmTagColor(tag){ return tag ? tagColor(tag) : "cyan"; }
+  function rmTagColor(tag){ var c=tag ? tagColor(tag) : "cyan"; return c==="red" ? "tag-red" : c==="green" ? "tag-green" : c; }   // ロードマップの棒は var(--色名) で塗る
   function rmDateAtX(x){
     if(!rmLayout) return null;
     var xs=rmLayout.dayX, lo=0, hi=xs.length-1;
