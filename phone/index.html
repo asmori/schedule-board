@@ -319,6 +319,8 @@
   .kbadge.tag-violet{color:var(--violet);border-color:rgba(138,125,255,0.4);}
   .kbadge.tag-amber{color:var(--amber);border-color:rgba(255,180,84,0.4);}
   .kbadge.tag-mint{color:var(--mint);border-color:rgba(61,255,192,0.4);}
+  .kbadge.tag-red{color:#ff6b81;border-color:rgba(255,77,109,0.45);}
+  .kbadge.tag-green{color:#4ade80;border-color:rgba(74,222,128,0.45);}
   .kbadge.workload{color:var(--danger);border-color:rgba(255,77,109,0.4);}
   .kbadge.kind{color:var(--amber);border-style:dashed;}
   .kprog{margin-top:5px;height:4px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;}
@@ -393,7 +395,7 @@
   @media (prefers-reduced-motion: reduce){ .snote.dl-over{animation:none;} }
 
   /* ---------- PC版に合わせた追加（担当者タグ・計画済・残ボタン・列の並び替え・予定のタグ） ---------- */
-  .kbadge.assignee.as-scribe{color:#c4b5ff;border-color:rgba(167,139,250,0.7);background:rgba(167,139,250,0.18);}
+  .kbadge.assignee.as-scribe{color:#4ade80;border-color:rgba(74,222,128,0.7);background:rgba(74,222,128,0.16);}
   .kbadge.assignee.as-ai{color:#ff8a97;border-color:rgba(255,77,109,0.7);background:rgba(255,77,109,0.16);}
   .kbadge.planned{color:#3dffc0;border-color:rgba(61,255,192,0.55);background:rgba(61,255,192,0.10);cursor:pointer;}
   .kcard-foot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:3px 4px;margin-top:2px;min-height:16px;}
@@ -627,6 +629,8 @@
   html[data-theme="accessibility"] .kbadge.due.soon,html[data-theme="minimal"] .kbadge.due.soon{color:#8a4b00;font-weight:700;border-color:rgba(184,92,0,0.55);background:rgba(255,159,67,0.16);}
   html[data-theme="accessibility"] .kbadge.tag-amber,html[data-theme="minimal"] .kbadge.tag-amber{color:#8a4b00;}
   html[data-theme="accessibility"] .kbadge.tag-mint,html[data-theme="minimal"] .kbadge.tag-mint{color:#0a6b3a;}
+  html[data-theme="accessibility"] .kbadge.tag-red,html[data-theme="minimal"] .kbadge.tag-red{color:#c0152f;}
+  html[data-theme="accessibility"] .kbadge.tag-green,html[data-theme="minimal"] .kbadge.tag-green{color:#117a37;}
   html[data-theme="accessibility"] .kbadge.workload,html[data-theme="minimal"] .kbadge.workload{color:#a3122a;}
   html[data-theme="accessibility"] .kprog,html[data-theme="minimal"] .kprog{background:rgba(0,0,0,0.1);}
   html[data-theme="accessibility"] .kcard,html[data-theme="minimal"] .kcard,
@@ -646,7 +650,7 @@
   html[data-theme="accessibility"] .modal,html[data-theme="minimal"] .modal{box-shadow:0 4px 20px rgba(0,0,0,0.25);}
 
   /* PC版と同じ: 白地の着せ替えでは、薄い色の文字（担当者・計画済・終日）を濃い色に */
-  html[data-theme="accessibility"] .kbadge.assignee.as-scribe,html[data-theme="minimal"] .kbadge.assignee.as-scribe{color:#4f35b8;background:rgba(167,139,250,0.2);}
+  html[data-theme="accessibility"] .kbadge.assignee.as-scribe,html[data-theme="minimal"] .kbadge.assignee.as-scribe{color:#117a37;background:rgba(74,222,128,0.2);}
   html[data-theme="accessibility"] .kbadge.assignee.as-ai,html[data-theme="minimal"] .kbadge.assignee.as-ai{color:#a3122a;background:rgba(200,16,46,0.1);}
   html[data-theme="accessibility"] .kbadge.planned,html[data-theme="minimal"] .kbadge.planned{color:#0a6b3a;border-color:rgba(10,107,58,0.55);background:rgba(76,217,100,0.16);}
   html[data-theme="accessibility"] .day-event.allday .t,html[data-theme="minimal"] .day-event.allday .t,
@@ -1058,6 +1062,7 @@
         <div class="field"><label>優先度</label><select id="tf-priority"><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select></div>
         <div class="field"><label>ワークロード</label><select id="tf-workload"><option value="Normal">Normal</option><option value="Hard">Hard</option><option value="Extreme">Extreme</option></select></div>
       </div>
+      <div class="field"><label>担当（assignee）</label><input type="text" id="tf-assignee" list="tf-assignee-list" placeholder="空欄＝表示なし" autocomplete="off" style="min-height:42px;"><datalist id="tf-assignee-list"><option value="書記"></option><option value="AI自動"></option></datalist></div>
       <div class="field-row">
         <div class="field"><label>開始日</label><input type="date" id="tf-start"></div>
         <div class="field"><label>期限</label><input type="date" id="tf-due"></div>
@@ -2706,7 +2711,9 @@
     var d=todayObj(); d.setMonth(d.getMonth()-1);
     return t.due<=fmtDate(d);
   }
+  var TAG_COLOR_FIXED={ "営業":"red", "課長会":"cyan", "書記":"green" };   // 色を固定したいタグ（red / cyan / green / violet / amber / mint）
   function tagColor(tag){
+    if(TAG_COLOR_FIXED[tag]) return TAG_COLOR_FIXED[tag];
     var h=0; for(var i=0;i<tag.length;i++){ h=(h*31+tag.charCodeAt(i))|0; }
     return NOTE_COLORS[Math.abs(h)%NOTE_COLORS.length];
   }
@@ -2826,6 +2833,7 @@
     });
     document.getElementById("tf-priority").value=t.priority||"medium";
     document.getElementById("tf-workload").value=t.workload||"Normal";
+    document.getElementById("tf-assignee").value=t.assignee||"";
     document.getElementById("tf-start").value=t.start||"";
     document.getElementById("tf-due").value=t.due||"";
     document.getElementById("tf-tags").value=(t.tags||[]).join(", ");
@@ -2873,6 +2881,8 @@
     d.column=document.getElementById("tf-column").value;
     d.priority=document.getElementById("tf-priority").value;
     d.workload=document.getElementById("tf-workload").value;
+    var asg=document.getElementById("tf-assignee").value.replace(/[\r\n]+/g," ").trim();
+    if(asg) d.assignee=asg; else delete d.assignee;      // 空欄なら、assignee 行を出さない（本人担当）
     d.start=document.getElementById("tf-start").value;
     d.due=document.getElementById("tf-due").value;
     d.tags=document.getElementById("tf-tags").value.split(",").map(function(s){return s.trim();}).filter(Boolean);
