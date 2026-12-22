@@ -70,8 +70,8 @@
   /* 書き出していない変更があるときは設定ボタンに印 */
   .hbtn .dirty-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber);display:none;}
   .hbtn.dirty .dirty-dot{display:block;}
-  .hdr-cal,.hdr-task,.hdr-notes{display:none;align-items:center;gap:4px;flex:1;min-width:0;}
-  html[data-view="cal"] .hdr-cal,html[data-view="task"] .hdr-task,html[data-view="notes"] .hdr-notes{display:flex;}
+  .hdr-cal,.hdr-task,.hdr-notes,.hdr-ai{display:none;align-items:center;gap:4px;flex:1;min-width:0;}
+  html[data-view="cal"] .hdr-cal,html[data-view="task"] .hdr-task,html[data-view="notes"] .hdr-notes,html[data-view="ai"] .hdr-ai{display:flex;}
   .hdr-cal .hdr-title{flex:0 1 auto;}
   #calTitle{cursor:pointer;font-size:16px;overflow:hidden;text-overflow:ellipsis;}
   header{padding:8px 8px;gap:5px;}
@@ -333,6 +333,16 @@
   .tab{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     font-size:12px;color:var(--text-dim);cursor:pointer;position:relative;}
   .tab .ico{font-size:21px;line-height:1;}
+  .tab .ubadge{position:absolute;top:7px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--tabbar-bg),0 0 6px var(--danger);}   /* 未読の印（静的。アニメーションなし） */
+  .tab .ubadge[hidden]{display:none;}
+  .ai-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 10px 18px;}
+  .ai-svg{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.3);background:#fff;cursor:zoom-in;}
+  .ai-hint{margin-top:8px;font-size:12px;color:var(--text-dim);text-align:center;}
+  .ai-empty{padding:28px 14px;text-align:center;color:var(--text-dim);font-size:14px;line-height:1.7;white-space:pre-line;}
+  #aiZoom{z-index:960;align-items:stretch;justify-content:stretch;background:rgba(2,6,12,0.92);}
+  #aiZoom .ai-zoom-box{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;}
+  #aiZoom img{display:block;width:230%;max-width:none;height:auto;background:#fff;}
+  #aiZoomClose{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,0.5);background:rgba(0,0,0,0.6);color:#fff;font-size:20px;cursor:pointer;}
   .tab.active{color:var(--cyan-soft);}
   .tab.active::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
 
@@ -766,6 +776,12 @@
       </div>
       <button class="hbtn primary" id="noteAddBtn" title="付箋を追加">＋</button>
     </div>
+    <div class="hdr-ai">
+      <div class="hdr-title" style="flex-direction:column;align-items:flex-start;gap:0;">
+        <h1>🤖 AI秘書</h1>
+        <span class="sub" id="aiSub">巡回レポート</span>
+      </div>
+    </div>
     <button class="hbtn icon" id="fsBtn" title="全画面表示">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
@@ -860,12 +876,20 @@
     <section class="view" id="viewNotes">
       <div class="notes-scroll" id="notesList"></div>
     </section>
+
+    <!-- ============ AI秘書（下のタブ「AI秘書」）: Drive の最新の巡回レポート patrol_report_YYYYMMDD.svg を表示（読み取り専用） ============ -->
+    <section class="view" id="viewAi">
+      <div class="ai-scroll" id="aiBody"></div>
+    </section>
   </main>
+
+  <div class="modal-overlay" id="aiZoom"><div class="ai-zoom-box" id="aiZoomBox"></div><button id="aiZoomClose" type="button" aria-label="閉じる">✕</button></div>
 
   <nav class="tabbar">
     <button class="tab" data-tab="cal"><span class="ico">📅</span>カレンダ</button>
     <button class="tab" data-tab="task"><span class="ico">📋</span>タスク</button>
     <button class="tab" data-tab="notes"><span class="ico">📝</span>付箋</button>
+    <button class="tab" data-tab="ai"><span class="ico">🤖</span>AI秘書<span class="ubadge" id="aiUnread" hidden></span></button>
   </nav>
 </div>
 
@@ -904,7 +928,7 @@
       <button class="hbtn" id="exportPrivate">💾 schedule_private.mw を書き出す</button>
     </div>
     <p class="hint">
-      Drive連携を設定すると、☁ でDriveのフォルダの schedule.mw・taskList.md・メモ付箋.md（急ぎメモ付箋。フォルダに無ければ付箋を書いたときに新規作成します）を読み込み、schedule_work.mw（作業予定。タスクの「計画済」の元にもなります）・schedule_private.mw（私用の予定）も同じように読み込み（Driveに無ければ何も出さず、予定の追加画面で「作業」「私用」を選んで書いたときに新規作成します）、スマホで変更した内容は数秒後に同じファイルへ上書き保存します（保存前にDrive側がPCやタブレットで更新されていたら、上書きしてよいか確認します）。<br>
+      Drive連携を設定すると、☁ でDriveのフォルダの schedule.mw・taskList.md・メモ付箋.md（急ぎメモ付箋。フォルダに無ければ付箋を書いたときに新規作成します）を読み込み、schedule_work.mw（作業予定。タスクの「計画済」の元にもなります）・schedule_private.mw（私用の予定）も同じように読み込み（Driveに無ければ何も出さず、予定の追加画面で「作業」「私用」を選んで書いたときに新規作成します）、スマホで変更した内容は数秒後に同じファイルへ上書き保存します（保存前にDrive側がPCやタブレットで更新されていたら、上書きしてよいか確認します）。同じフォルダの最新の AI秘書の巡回レポート（patrol_report_YYYYMMDD.svg）も読み込み、下のタブ「AI秘書」に表示します（読み取り専用。Driveには書きません。端末に保存するので、オフラインでも見られます）。<br>
       Drive連携を使わないときは「ファイルを選ぶ」で読み込み、「書き出す」でダウンロードしてPCの元のファイルと差し替えてください。<br>
       ※PCで同じファイルを編集したあとにスマホの書き出しで差し替えると、PC側の変更が消えます。差し替える前に、スマホで最新のファイルを読み込んでから編集してください。
     </p>
@@ -3360,25 +3384,105 @@
   /* =====================================================================
      SHELL: レイアウト切替 / 下のタブ / 重なり画面
   ===================================================================== */
+  /* =====================================================================
+     AI秘書（巡回レポート patrol_report_YYYYMMDD.svg）: Drive の最新を読み取り専用で取得して、絵として表示する
+     端末に保存する（オフラインでも表示）。SVG は <img> の blob URL で出す（innerHTML には入れない＝中のスクリプトは動かない）
+  ===================================================================== */
+  function isPatrolSvgName(n){ return /^patrol_report_\d{8}\.svg$/i.test(n||""); }
+  function patrolSvgDate(n){ var m=/^patrol_report_(\d{8})\.svg$/i.exec(n||""); return m?m[1]:""; }
+  function stripSvgMetadata(raw){ return String(raw||"").replace(/<metadata[\s\S]*?<\/metadata>/gi,""); }
+  var patrol=(function(){ try{ var v=JSON.parse(lsGet(LS_PREFIX+"patrol")||"null"); return (v && isPatrolSvgName(v.name) && typeof v.text==="string") ? v : null; }catch(e){ return null; } })();
+  function patrolKey(p){ return p ? p.name+"|"+p.modifiedTime : ""; }
+  function patrolHead(raw){      // 見出し（SVG の最初の文字2つ: 表題 + 巡回日時）
+    var items=[];
+    try{
+      var doc=new DOMParser().parseFromString(raw, "image/svg+xml");
+      if(doc.getElementsByTagName("parsererror").length) return "";
+      [].forEach.call(doc.getElementsByTagName("text"), function(t){ var x=(t.textContent||"").replace(/\s+/g," ").trim(); if(x) items.push(x); });
+    }catch(e){ return ""; }
+    return (items[0]||"")+(items[1]?"  "+items[1]:"");
+  }
+  function updateAiBadge(){
+    var unread=!!patrol && patrol.seenKey!==patrolKey(patrol) && currentLayout!=="ai";
+    document.getElementById("aiUnread").hidden=!unread;
+  }
+  async function fetchPatrolFromDrive(token, list){
+    try{
+      var cands=list.filter(function(f){ return isPatrolSvgName(f.name); });
+      if(!cands.length) return;
+      cands.sort(function(a,b){            // 名前の日付が新しい順。同じ日付なら modifiedTime が新しい順
+        var da=patrolSvgDate(a.name), db=patrolSvgDate(b.name);
+        if(da!==db) return da<db ? 1 : -1;
+        return (Date.parse(b.modifiedTime)||0)-(Date.parse(a.modifiedTime)||0);
+      });
+      var f=cands[0];
+      if(patrol && patrol.driveId===f.id && patrol.name===f.name && patrol.modifiedTime===f.modifiedTime) return;   // 変わっていない
+      var res=await driveFetch("https://www.googleapis.com/drive/v3/files/"+f.id+"?alt=media&supportsAllDrives=true", token);
+      var text=await res.text();
+      if(!/<svg[\s>]/i.test(text)) return;                                                  // SVG でなければ取り込まない
+      var seen=patrol ? patrol.seenKey : "";
+      patrol={name:f.name, text:text, modifiedTime:f.modifiedTime, driveId:f.id, fetchedAt:Date.now(), seenKey:seen};
+      if(currentLayout==="ai") patrol.seenKey=patrolKey(patrol);
+      lsSet(LS_PREFIX+"patrol", JSON.stringify(patrol));
+      updateAiBadge();
+      if(currentLayout==="ai") renderAi();
+    }catch(e){ /* 巡回レポートの取得に失敗しても、他のファイルの同期は続ける */ }
+  }
+  var aiImgUrl=null;
+  function renderAi(){
+    var body=document.getElementById("aiBody");
+    clearChildren(body);
+    if(aiImgUrl){ try{ URL.revokeObjectURL(aiImgUrl); }catch(e){} aiImgUrl=null; }
+    var sub=document.getElementById("aiSub");
+    if(!patrol){
+      sub.textContent="巡回レポート";
+      body.appendChild(el("div","ai-empty","巡回レポートがまだありません。\nDrive連携を設定して ☁ で同期すると、フォルダの最新の patrol_report_YYYYMMDD.svg を表示します。"));
+      updateAiBadge();
+      return;
+    }
+    var d=patrolSvgDate(patrol.name);
+    var dstr=d ? d.slice(0,4)+"/"+d.slice(4,6)+"/"+d.slice(6,8) : "";
+    sub.textContent=(patrolHead(patrol.text) || "巡回レポート "+dstr);
+    body.appendChild(el("div","ai-hint","📅 "+dstr+" の巡回レポート（タップで拡大）"));
+    aiImgUrl=URL.createObjectURL(new Blob([stripSvgMetadata(patrol.text)], {type:"image/svg+xml"}));
+    var img=el("img","ai-svg"); img.alt="巡回レポート "+dstr; img.src=aiImgUrl;
+    img.addEventListener("click", openAiZoom);
+    body.insertBefore(img, body.firstChild);
+    patrol.seenKey=patrolKey(patrol); lsSet(LS_PREFIX+"patrol", JSON.stringify(patrol));   // 見た＝既読
+    updateAiBadge();
+  }
+  // 拡大: 画面いっぱいの窓に大きく出して、指でスクロール・ピンチで見る。✕・Esc・戻るで閉じる
+  function openAiZoom(){
+    if(!patrol) return;
+    var box=document.getElementById("aiZoomBox"); clearChildren(box);
+    var img=el("img"); img.alt="巡回レポート（拡大）"; img.src=aiImgUrl;
+    img.addEventListener("click", function(e){ e.stopPropagation(); });
+    box.appendChild(img);
+    openOverlay("aiZoom");
+  }
+  document.getElementById("aiZoomClose").addEventListener("click", function(){ closeOverlay("aiZoom"); });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape" && document.getElementById("aiZoom").classList.contains("open")) closeOverlay("aiZoom"); });
+
   // タスクボード(board)は下のタブ「タスク」からだけ開く。レイアウト切替は cal1 / cal2 / week
-  var LAYOUT_VIEWS={cal1:"viewCal1", cal2:"viewCal2", week:"viewWeek", board:"viewBoard", notes:"viewNotes"};
+  var LAYOUT_VIEWS={cal1:"viewCal1", cal2:"viewCal2", week:"viewWeek", board:"viewBoard", notes:"viewNotes", ai:"viewAi"};
   var currentLayout=LAYOUT_VIEWS[lsGet(LS_PREFIX+"layout")] ? lsGet(LS_PREFIX+"layout") : "cal1";
   var lastCalLayout=(function(v){ return v==="cal2" || v==="week" ? v : "cal1"; })(lsGet(LS_PREFIX+"calLayout"));
   function showLayout(layout){
     if(!LAYOUT_VIEWS[layout]) layout="cal1";
     currentLayout=layout;
     lsSet(LS_PREFIX+"layout", layout);
-    if(layout!=="board" && layout!=="notes"){ lastCalLayout=layout; lsSet(LS_PREFIX+"calLayout", layout); }
-    var tabName=layout==="board" ? "task" : layout==="notes" ? "notes" : "cal";
+    if(layout!=="board" && layout!=="notes" && layout!=="ai"){ lastCalLayout=layout; lsSet(LS_PREFIX+"calLayout", layout); }
+    var tabName=layout==="board" ? "task" : layout==="notes" ? "notes" : layout==="ai" ? "ai" : "cal";
     document.documentElement.dataset.view=tabName;
     document.documentElement.dataset.layout=layout;
     document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id===LAYOUT_VIEWS[layout]); });
     document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.dataset.tab===tabName); });
     document.querySelectorAll(".layout-item").forEach(function(b){ b.classList.toggle("active", b.dataset.layout===layout); });
-    if(layout==="board"){ renderBoard(); updateGlow(); } else if(layout==="notes"){ renderNotes(); } else renderCalendar(); // cell height depends on the view being visible
+    if(layout==="board"){ renderBoard(); updateGlow(); } else if(layout==="notes"){ renderNotes(); } else if(layout==="ai"){ renderAi(); } else renderCalendar(); // cell height depends on the view being visible
+    updateAiBadge();
   }
   document.querySelectorAll(".tab").forEach(function(t){
-    t.addEventListener("click", function(){ showLayout(t.dataset.tab==="task" ? "board" : t.dataset.tab==="notes" ? "notes" : lastCalLayout); });
+    t.addEventListener("click", function(){ showLayout(t.dataset.tab==="task" ? "board" : t.dataset.tab==="notes" ? "notes" : t.dataset.tab==="ai" ? "ai" : lastCalLayout); });
   });
   (function(){
     var btn=document.getElementById("layoutBtn"), menu=document.getElementById("layoutMenu");
@@ -4054,6 +4158,7 @@
       var kept=await pushDirtyToDrive(token);
       var q=encodeURIComponent("'"+driveFolderId(driveCfg().folder)+"' in parents and trashed=false");
       var list=((await (await driveFetch("https://www.googleapis.com/drive/v3/files?q="+q+"&fields=files(id,name,modifiedTime)&pageSize=200&supportsAllDrives=true&includeItemsFromAllDrives=true", token)).json()).files)||[];
+      await fetchPatrolFromDrive(token, list);     // AI秘書の最新の巡回レポート（読み取り専用。失敗しても他の同期は続ける）
       var targets=pickDriveFiles(list);
       if(!targets.length){ showToast("フォルダに schedule.mw・taskList.md・メモ付箋.md・schedule_work.mw・schedule_private.mw が見つかりませんでした"); return; }
       var files=[];
@@ -4132,7 +4237,7 @@
      RENDER + CLOCK
   ===================================================================== */
   function renderAll(){
-    if(currentLayout==="board"){ renderBoard(); updateGlow(); } else if(currentLayout==="notes"){ renderNotes(); } else renderCalendar();
+    if(currentLayout==="board"){ renderBoard(); updateGlow(); } else if(currentLayout==="notes"){ renderNotes(); } else if(currentLayout==="ai"){ renderAi(); } else renderCalendar();
   }
 
   var lastDay=todayStr();
