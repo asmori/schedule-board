@@ -1318,7 +1318,7 @@
       <button class="hbtn" id="exportNotes">💾 メモ付箋.md を書き出す（Driveを使わないとき）</button>
     </div>
     <p class="hint">
-      PCの <b>schedule.mw</b>・<b>taskList.md</b>・ロードマップ(.mw)・AI秘書の巡回レポート(<b>patrol_report_YYYYMMDD.svg</b>)・予定の色分けルール(<b>colorRules.md</b>)・急ぎメモ付箋(<b>メモ付箋.md</b>) を Googleドライブに置き、☁ か「ファイルを選ぶ」で読み込みます。複数まとめて選択できます。巡回レポートは、名前の日付がいちばん新しいものを使います。ロードマップは4つまで読み込めます（上のタブで切り替え）。<br>
+      PCの <b>schedule.mw</b>・<b>taskList.md</b>・ロードマップ(.mw)・<b>AI秘書メッセージ</b>（巡回レポート <b>patrol_report_YYYYMMDD.svg</b>）・予定の色分けルール(<b>colorRules.md</b>)・急ぎメモ付箋(<b>メモ付箋.md</b>) を Googleドライブに置き、☁ か「ファイルを選ぶ」で読み込みます。複数まとめて選択できます。AI秘書メッセージ（巡回レポート）は、名前の日付がいちばん新しいものを使い、Drive からは読み取りだけです（Drive へは書きません）。前回から変わっていなければ読み直さず、取得した内容はタブレットに保存されるので、オフラインでも表示できます。ロードマップは4つまで読み込めます（上のタブで切り替え）。<br>
       PCが同じフォルダに置く <b>schedule_work.mw</b>（作業予定。タスクカードに「計画済」と出ます）と <b>schedule_private.mw</b>（私用の予定。カレンダーに「私用」の色で出ます）も読み込みます。この2つも、予定・タスクと同じように<b>タブレットで登録・変更・削除</b>できます（予定の追加・変更画面の「種別」で 予定／作業／私用 を選びます）。変更すると、数秒後に Drive の同じファイルへ保存します（Driveに無ければ新しく作ります）。作業予定は、変更した行だけを書き換え、コメントや並び・タスクIDとの紐づけはそのまま残します。無ければ何も出ません。<br>
       ファイルの種類は自動で判別します。読み込んだ内容はタブレットに保存されるので、次回は開くだけで表示されます。<br>
       タブレットで予定・タスク・色分けルール・付箋（下のタブ「付箋」）を変更すると、数秒後に Drive の同じファイルへ上書き保存します（☁ を押しても保存→最新の読み込みをします）。保存前に Drive 側が PC などで更新されていたら、上書きしてよいか確認します。<br>
@@ -1810,7 +1810,7 @@
     roadmap2:{label:"ロードマップ② (.mw)"},
     roadmap3:{label:"ロードマップ③ (.mw)"},
     roadmap4:{label:"ロードマップ④ (.mw)"},
-    patrol:{label:"AI秘書 巡回レポート (patrol_report_YYYYMMDD.svg)"},
+    patrol:{label:"AI秘書メッセージ (patrol_report_YYYYMMDD.svg)"},
     colorRules:{label:"予定の色分けルール (colorRules.md)"},
     notes:{label:"急ぎメモ付箋 (メモ付箋.md)"},
     work:{label:"作業予定 (schedule_work.mw)"},
@@ -3113,7 +3113,7 @@
     var p=store.patrol, ok=p && isPatrolSvgName(p.name);
     document.getElementById("aiSub").textContent=ok ? (patrolParsed().head || p.name) : "";
     if(!ok){
-      var e=el("div","empty","巡回レポートが未読込です。\n右上の ⚙ 設定 →「データ」から 秘書\\巡回ログ の patrol_report_YYYYMMDD.svg を読み込んでください。");
+      var e=el("div","empty","AI秘書メッセージが未読込です。\n右上の ⚙ 設定 →「データ」から、☁ Drive で読み込むか、秘書\\巡回ログ の patrol_report_YYYYMMDD.svg を選んでください。");
       e.style.whiteSpace="pre-line"; body.appendChild(e);
       return;
     }
